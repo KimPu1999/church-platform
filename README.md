@@ -74,7 +74,9 @@ cd apps/api
 composer install
 php artisan key:generate
 php artisan migrate --seed
-php artisan serve --host=127.0.0.1 --port=8000
+# Redis is optional for local development; file sessions/cache and sync queues
+# keep the API usable when Redis is not running.
+CACHE_STORE=file SESSION_DRIVER=file QUEUE_CONNECTION=sync php artisan serve --host=127.0.0.1 --port=8000
 ```
 
 Create the first administrator securely (no administrator credentials are seeded):

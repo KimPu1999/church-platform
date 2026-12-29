@@ -12,6 +12,12 @@ return [
     'key' => env('APP_KEY'),
     'cipher' => 'AES-256-CBC',
     'maintenance' => ['driver' => 'file', 'store' => 'database'],
-    'providers' => [],
+    // Keep Laravel's framework providers enabled. This includes the filesystem,
+    // database, session, cache and routing bindings required by Sanctum.
+    'providers' => \Illuminate\Support\ServiceProvider::defaultProviders()->merge([
+        // Package Service Providers...
+    ])->merge([
+        // Application Service Providers...
+    ])->toArray(),
     'aliases' => [],
 ];
