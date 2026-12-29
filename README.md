@@ -231,4 +231,16 @@ Operational folders are organized under `docs/`, `scripts/`, `e2e/`, and `.githu
 
 Production deployment assets are in `docker/frontend/Dockerfile`, `docker/backend/Dockerfile`, `docker-compose.production.yml`, `nginx/default.conf`, `.env.production.example`, and `docs/production-deployment.md`. The frontend uses a standalone Next.js runtime; the API image installs production Composer dependencies; queue-worker and scheduler services reuse the API image; PostgreSQL, Redis, and private media use persistent volumes; and Nginx is the only published application entry point.
 
+### Next.js React Client Manifest error
+
+If development reports `Could not find ... segment-explorer-node.js ... in the React Client Manifest`, it is a stale generated `.next` manifest, not a Laravel database error. Stop the dev server, clear only the generated cache, and restart:
+
+```bash
+./scripts/clean-next-cache.sh
+cd apps/web
+npm run dev
+```
+
+If the error remains, run `npm ci` inside `apps/web`, then run the cleanup script again. The installed Next.js CLI does not support `next dev --webpack` in this repository.
+
 Use `./scripts/deploy-production.sh --plan` for a non-mutating deployment plan. Applying a deployment requires `PRODUCTION_AUTHORIZED=true`. The script never resets volumes or automatically reverses migrations. Docker image builds, TLS validation, database migrations, queue processing, backups, and production smoke tests require real deployment infrastructure and remain operator responsibilities.
