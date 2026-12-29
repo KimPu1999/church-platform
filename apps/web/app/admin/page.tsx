@@ -1,2 +1,2 @@
-import AdminDashboard from '@/components/admin-dashboard';
-export default function AdminPage() { return <AdminDashboard />; }
+import AdminDashboardRecovery from '@/components/admin-dashboard-recovery';
+export default function AdminPage() { return <AdminDashboardRecovery />; }

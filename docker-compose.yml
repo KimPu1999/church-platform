@@ -30,7 +30,6 @@ services:
       APP_NAME: "Church Management Platform"
       APP_ENV: local
       APP_DEBUG: "true"
-      APP_KEY: "base64:5N7hQXv3m2K9pL6sR4tY8uI1oP0aS3dF6gH9jK2lM5n="
       APP_URL: http://localhost:8000
       FRONTEND_URL: http://localhost:3000
       DB_CONNECTION: pgsql

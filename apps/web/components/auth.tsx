@@ -1,4 +1,5 @@
 'use client';
+
 import { createContext, FormEvent, ReactNode, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
@@ -6,7 +7,14 @@ import { apiFetch } from '@/lib/api';
 export type AuthUser = { id: number; name: string; email: string; auth_role: string; account_status: string; email_verified_at?: string | null; roles?: { slug: string }[] };
 type AuthContextValue = { user: AuthUser | null; loading: boolean; refresh: () => Promise<void>; logout: () => Promise<void> };
 const AuthContext = createContext<AuthContextValue>({ user: null, loading: true, refresh: async () => {}, logout: async () => {} });
-export function AuthProvider({ children }: { children: ReactNode }) { const [user, setUser] = useState<AuthUser | null>(null); const [loading, setLoading] = useState(true); const refresh = async () => { try { const result = await apiFetch<{ user: AuthUser }>('/v1/auth/me'); setUser(result.user); } catch { setUser(null); } finally { setLoading(false); } }; useEffect(() => { void refresh(); }, []); const logout = async () => { await apiFetch('/v1/auth/logout', { method: 'POST' }).catch(() => undefined); setUser(null); }; return <AuthContext.Provider value={{ user, loading, refresh, logout }}>{children}</AuthContext.Provider>; }
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null); const [loading, setLoading] = useState(true);
+  const refresh = async () => { try { const result = await apiFetch<{ user: AuthUser }>('/v1/auth/me'); setUser(result.user); } catch { setUser(null); } finally { setLoading(false); } };
+  useEffect(() => { void refresh(); const expire = () => setUser(null); window.addEventListener('church:session-expired', expire); return () => window.removeEventListener('church:session-expired', expire); }, []);
+  const logout = async () => { await apiFetch('/v1/auth/logout', { method: 'POST' }).catch(() => undefined); setUser(null); };
+  return <AuthContext.Provider value={{ user, loading, refresh, logout }}>{children}</AuthContext.Provider>;
+}
 export const useAuth = () => useContext(AuthContext);
 
 export function AuthCard({ title, description, children }: { title: string; description?: string; children: ReactNode }) { return <main className="flex min-h-[calc(100vh-74px)] items-center justify-center bg-[linear-gradient(120deg,#102a43,#243b53)] px-5 py-16"><div className="w-full max-w-md rounded-3xl border border-white/20 bg-ivory p-8 shadow-2xl dark:bg-slate-900"><div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-gold text-lg text-white">✦</div><h1 className="mt-6 text-center font-serif text-3xl font-bold text-navy dark:text-white">{title}</h1>{description && <p className="mt-3 text-center text-sm leading-6 text-slate-500 dark:text-slate-300">{description}</p>}{children}</div></main>; }

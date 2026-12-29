@@ -77,7 +77,16 @@ php artisan migrate --seed
 php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-Open `http://localhost:3000`. The API health endpoint is `http://localhost:8000/api/v1/health`.
+Create the first administrator securely (no administrator credentials are seeded):
+
+```bash
+cd apps/api
+php artisan church:create-admin
+```
+
+The command prompts for the administrator name, email, strong password and church assignment. Ordinary registration always creates a member account and cannot select an administrator role.
+
+Open `http://localhost:3000`. Login is at `/login`, registration is at `/register`, and the admin dashboard is at `/admin` (also `/admin/dashboard`). The API health endpoint is `http://localhost:8000/api/v1/health`.
 
 Do not run `migrate:fresh` or `docker compose down -v` against a database containing church records.
 
