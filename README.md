@@ -220,3 +220,9 @@ php artisan serve
 ```
 
 The full audit evidence and status matrix are recorded in `docs/PHASE17_AUDIT.md`. No production data reset, destructive migration, or secret value is included in the audit.
+
+## System health and operational structure
+
+The admin system-health page is available at `/admin/system-health` and reads the protected `GET /api/v1/admin/system-health` endpoint. It checks application configuration, PostgreSQL, Redis, queue configuration, scheduler configuration, and storage writability without exposing credentials or raw exception details.
+
+Operational folders are organized under `docs/`, `scripts/`, `e2e/`, and `.github/workflows/`. The existing production code remains under `apps/web` and `apps/api` to preserve all Phase 01–16 imports and routes; these map to the requested `frontend/` and `backend/` responsibilities without duplicating the applications. Backup scripts use environment-provided PostgreSQL credentials and refuse protected restore database names.

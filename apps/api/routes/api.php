@@ -366,3 +366,6 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/mem
     Route::get('/settings', [\App\Http\Controllers\MemberPortalController::class, 'settings']);
     Route::patch('/settings', [\App\Http\Controllers\MemberPortalController::class, 'updateSettings']);
 });
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/system-health')->group(function () {
+    Route::get('/', [\App\Http\Controllers\SystemHealthController::class, 'show']);
+});
