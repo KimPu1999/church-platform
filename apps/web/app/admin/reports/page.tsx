@@ -1,0 +1,1 @@
+import { ReportsDashboard } from '@/components/reports-management'; export const metadata={title:'Reports & Analytics | Church Administration'}; export default function Page(){return <ReportsDashboard/>;}

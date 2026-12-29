@@ -342,3 +342,27 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/mem
     Route::get('/', [\App\Http\Controllers\FinanceManagementController::class, 'memberContributions']);
     Route::get('/receipts', [\App\Http\Controllers\FinanceManagementController::class, 'memberContributions']);
 });
+
+// Phase 15 centralized reports and Phase 16 member portal APIs.
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/reports')->group(function () {
+    Route::get('/overview', [\App\Http\Controllers\ReportManagementController::class, 'overview']);
+    Route::get('/executive', [\App\Http\Controllers\ReportManagementController::class, 'executive']);
+    Route::get('/catalog', [\App\Http\Controllers\ReportManagementController::class, 'catalog']);
+    Route::get('/runs', [\App\Http\Controllers\ReportManagementController::class, 'runs']);
+    Route::post('/generate', [\App\Http\Controllers\ReportManagementController::class, 'generate']);
+    Route::post('/runs/{id}/exports', [\App\Http\Controllers\ReportManagementController::class, 'export']);
+    Route::get('/runs/{id}', [\App\Http\Controllers\ReportManagementController::class, 'run']);
+    Route::get('/custom', [\App\Http\Controllers\ReportManagementController::class, 'custom']);
+    Route::post('/custom', [\App\Http\Controllers\ReportManagementController::class, 'storeCustom']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\MemberPortalController::class, 'dashboard']);
+    Route::get('/profile', [\App\Http\Controllers\MemberPortalController::class, 'profile']);
+    Route::patch('/profile', [\App\Http\Controllers\MemberPortalController::class, 'updateProfile']);
+    Route::get('/digital-id', [\App\Http\Controllers\MemberPortalController::class, 'digitalId']);
+    Route::get('/family', [\App\Http\Controllers\MemberPortalController::class, 'family']);
+    Route::get('/fellowships', [\App\Http\Controllers\MemberPortalController::class, 'fellowships']);
+    Route::get('/attendance/history', [\App\Http\Controllers\MemberPortalController::class, 'attendance']);
+    Route::get('/settings', [\App\Http\Controllers\MemberPortalController::class, 'settings']);
+    Route::patch('/settings', [\App\Http\Controllers\MemberPortalController::class, 'updateSettings']);
+});

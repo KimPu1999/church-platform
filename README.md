@@ -184,3 +184,17 @@ Protected finance APIs are under `/api/v1/admin/finance` for overview/statistics
 The web app includes `/admin/finance` and `/admin/finance/dashboard` with live permissioned KPIs and fund balances, plus responsive route surfaces for income, offerings, tithes, donations, expenses, funds, budgets, approvals, receipts, cashbook, bank records, reconciliation, fellowship/event finance, financial years, accounts, journals, reports, audit, and settings. Member contribution and scoped fellowship finance routes are also present. Financial values use PostgreSQL decimals and pending records are excluded from posted totals.
 
 Generated PDF/XLSX/CSV jobs, full journal-line posting screens, secure document downloads, configurable approval thresholds, controlled year-closing UI, and complete bank matching screens remain follow-up integrations. Payment collection and banking credentials are outside this phase.
+
+## Phase 15 reports and analytics
+
+Phase 15 adds `2026_01_15_000001_complete_reports_management.php` with report categories and definitions, report runs, snapshot/filter configuration, private export jobs, schedules, approvals, custom report definitions, and report settings. Standard catalog entries cover membership, family, fellowship, attendance, events, announcements, gallery, sermons, prayer ministry, finance, budgets, and annual church reports.
+
+Protected APIs are under `/api/v1/admin/reports` for the reports overview, executive aggregates, catalog, report runs, generation, exports, and custom report definitions. The web app adds `/admin/reports` plus dashboard, executive, catalog, custom, generated, scheduled, approvals, exports, history, comparison, annual, settings, category, and fellowship report route surfaces. Report files are queued as private export records; PDF/XLSX/CSV workers and secure download streaming remain follow-up integrations.
+
+## Phase 16 member portal
+
+Phase 16 adds `2026_01_16_000001_complete_member_portal.php` for member update requests, fellowship requests, privacy preferences, notification preferences, portal preferences, data requests, and web push subscriptions. It reuses the existing authenticated user/member link, member, family, fellowship, attendance, announcements, event, sermon, prayer, contribution, and notification tables rather than creating duplicate member or finance records.
+
+The member API adds `/api/v1/member/dashboard`, profile, digital ID, family, fellowships, attendance history, and portal settings endpoints. Member data is resolved from the authenticated account's linked member record; no user-supplied member ID is trusted for personal data. The responsive member portal adds the dashboard, digital ID, family, fellowship, attendance, notification, report, contribution, and account-settings route surfaces under `/member/*`.
+
+PWA service-worker caching, web push delivery, full profile-review UI, QR scanning/printing, and complete member-side editors remain follow-up integrations. Existing public authentication and Sanctum session flows are preserved.
