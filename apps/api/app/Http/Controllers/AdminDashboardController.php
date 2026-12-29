@@ -18,6 +18,7 @@ class AdminDashboardController extends Controller
         $attendance = $this->attendance($start, $end);
         $kpis = [
             ['key' => 'total_members', 'label' => 'Total members', 'value' => (clone $members)->count()],
+            ['key' => 'churches', 'label' => 'Churches in scope', 'value' => Schema::hasTable('churches') ? DB::table('churches')->where('status', 'active')->count() : 1],
             ['key' => 'active_members', 'label' => 'Active members', 'value' => (clone $members)->where('status', 'active')->whereNull('archived_at')->count()],
             ['key' => 'families', 'label' => 'Families', 'value' => DB::table('families')->count()],
             ['key' => 'fellowships', 'label' => 'Active fellowships', 'value' => DB::table('fellowships')->where('status', 'active')->count()],

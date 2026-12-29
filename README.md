@@ -88,6 +88,8 @@ The command prompts for the administrator name, email, strong password and churc
 
 Open `http://localhost:3000`. Login is at `/login`, registration is at `/register`, and the admin dashboard is at `/admin` (also `/admin/dashboard`). The API health endpoint is `http://localhost:8000/api/v1/health`.
 
+Core API endpoints include `/api/v1/auth/register`, `/api/v1/auth/login`, `/api/v1/auth/logout`, `/api/v1/auth/me`, `/api/v1/admin/dashboard`, `/api/v1/members`, `/api/v1/members/dashboard`, and `/api/v1/admin/settings`. Member CRUD is permission-protected and member numbers are allocated by a database counter.
+
 Do not run `migrate:fresh` or `docker compose down -v` against a database containing church records.
 
 ## VS Code

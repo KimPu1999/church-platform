@@ -1,2 +1,2 @@
-import { redirect } from 'next/navigation';
-export default function AdminDashboardRedirect() { redirect('/admin'); }
+import AdminDashboardRecovery from '@/components/admin-dashboard-recovery';
+export default function AdminDashboardPage() { return <AdminDashboardRecovery />; }
