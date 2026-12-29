@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Member;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,14 +17,22 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $data = $request->validate(['name' => 'required|string|max:120', 'myanmar_name' => 'nullable|string|max:120', 'email' => 'required|email:rfc|max:180|unique:users,email', 'phone' => 'nullable|string|max:30', 'date_of_birth' => 'nullable|date', 'gender' => 'nullable|string|max:30', 'address' => 'nullable|string|max:500', 'member_id' => 'nullable|string|max:30', 'password' => ['required', 'confirmed', PasswordRule::min(10)->letters()->mixedCase()->numbers()], 'privacy_consent' => 'accepted']);
-        $user = DB::transaction(function () use ($data) { $user = User::create([...$data, 'password' => Hash::make($data['password']), 'auth_role' => 'church_member', 'account_status' => 'pending']); unset($data['password'], $data['privacy_consent'], $data['member_id']); DB::table('account_approvals')->insert(['user_id' => $user->id, 'decision' => 'pending', 'created_at' => now(), 'updated_at' => now()]); DB::table('security_events')->insert(['target_user_id' => $user->id, 'event' => 'account.registered', 'ip_address' => request()->ip(), 'created_at' => now()]); return $user; });
+        $user = DB::transaction(function () use ($data) { $memberId = !empty($data['member_id']) ? Member::where('member_no', $data['member_id'])->value('id') : null; $user = User::create([...$data, 'member_id' => $memberId, 'password' => Hash::make($data['password']), 'auth_role' => 'church_member', 'account_status' => 'pending']); unset($data['password'], $data['privacy_consent'], $data['member_id']); if ($memberId && DB::getSchemaBuilder()->hasTable('member_account_links')) DB::table('member_account_links')->insertOrIgnore(['member_id' => $memberId, 'user_id' => $user->id, 'status' => 'pending', 'created_at' => now(), 'updated_at' => now()]); DB::table('account_approvals')->insert(['user_id' => $user->id, 'decision' => 'pending', 'created_at' => now(), 'updated_at' => now()]); DB::table('security_events')->insert(['target_user_id' => $user->id, 'event' => 'account.registered', 'ip_address' => request()->ip(), 'created_at' => now()]); return $user; });
         event(new Registered($user));
         return response()->json(['message' => 'Registration received. Please verify your email and wait for account approval.', 'user' => $user], 201);
     }
     public function login(Request $request)
     {
         $data = $request->validate(['email' => 'required|string', 'password' => 'required|string', 'remember' => 'boolean']);
-        $user = User::where('email', $data['email'])->orWhereHas('member', fn ($q) => $q->where('member_no', $data['email']))->first();
+        $identifier = trim($data['email']);
+        $user = User::where('email', $identifier)->first();
+        if (!$user) {
+            $memberId = Member::where('member_no', $identifier)->value('id');
+            if ($memberId) {
+                $user = User::where('member_id', $memberId)->first();
+                if (!$user && DB::getSchemaBuilder()->hasTable('user_member_links')) $user = User::whereIn('id', DB::table('user_member_links')->where('member_id', $memberId)->pluck('user_id'))->first();
+            }
+        }
         if (!$user || !Hash::check($data['password'], $user->password)) { DB::table('security_events')->insert(['event' => 'auth.login_failed', 'ip_address' => $request->ip(), 'user_agent' => $request->userAgent(), 'metadata' => json_encode(['identifier' => $data['email']]), 'created_at' => now()]); throw ValidationException::withMessages(['email' => 'The provided credentials are incorrect.']); }
         if ($user->account_status !== 'active') throw ValidationException::withMessages(['email' => 'This account is not active. Please contact the church office.']);
         if ($user->mfa_confirmed_at && in_array($user->auth_role, ['super_admin', 'church_admin', 'pastor', 'church_secretary', 'finance_officer'], true)) { $request->session()->put('mfa_pending_user_id', $user->id); return response()->json(['mfa_required' => true, 'message' => 'Enter your authenticator code.'], 202); }
