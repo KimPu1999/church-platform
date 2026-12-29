@@ -8,6 +8,46 @@ use App\Http\Middleware\AuditActivity;
 use App\Http\Middleware\PermissionMiddleware;
 
 Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 'church-api']));
+Route::prefix('v1/public/governance')->middleware('throttle:30,1')->group(function () {
+    Route::get('/overview', [\App\Http\Controllers\GovernanceManagementController::class, 'publicOverview']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/governance')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\GovernanceManagementController::class, 'dashboard']);
+    Route::get('/bodies', [\App\Http\Controllers\GovernanceManagementController::class, 'bodies']);
+    Route::post('/bodies', [\App\Http\Controllers\GovernanceManagementController::class, 'storeBody']);
+    Route::get('/members', [\App\Http\Controllers\GovernanceManagementController::class, 'members']);
+    Route::post('/members', [\App\Http\Controllers\GovernanceManagementController::class, 'storeMember']);
+    Route::get('/meetings', [\App\Http\Controllers\GovernanceManagementController::class, 'meetings']);
+    Route::post('/meetings', [\App\Http\Controllers\GovernanceManagementController::class, 'storeMeeting']);
+    Route::get('/motions', [\App\Http\Controllers\GovernanceManagementController::class, 'motions']);
+    Route::get('/resolutions', [\App\Http\Controllers\GovernanceManagementController::class, 'resolutions']);
+    Route::get('/action-items', [\App\Http\Controllers\GovernanceManagementController::class, 'actionItems']);
+    Route::get('/documents', [\App\Http\Controllers\GovernanceManagementController::class, 'documents']);
+    Route::get('/elections', [\App\Http\Controllers\GovernanceManagementController::class, 'elections']);
+    Route::get('/reports', [\App\Http\Controllers\GovernanceManagementController::class, 'reports']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/governance')->group(function () {
+    Route::get('/', [\App\Http\Controllers\GovernanceManagementController::class, 'portal']);
+});
+Route::prefix('v1/public/missions')->middleware('throttle:30,1')->group(function () {
+    Route::get('/projects', [\App\Http\Controllers\MissionManagementController::class, 'publicProjects']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/missions')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\MissionManagementController::class, 'dashboard']);
+    Route::get('/projects', [\App\Http\Controllers\MissionManagementController::class, 'projects']);
+    Route::post('/projects', [\App\Http\Controllers\MissionManagementController::class, 'storeProject']);
+    Route::get('/missionaries', [\App\Http\Controllers\MissionManagementController::class, 'missionaries']);
+    Route::post('/missionaries', [\App\Http\Controllers\MissionManagementController::class, 'storeMissionary']);
+    Route::get('/programs', [\App\Http\Controllers\MissionManagementController::class, 'programs']);
+    Route::get('/trips', [\App\Http\Controllers\MissionManagementController::class, 'trips']);
+    Route::get('/activities', [\App\Http\Controllers\MissionManagementController::class, 'activities']);
+    Route::get('/charity', [\App\Http\Controllers\MissionManagementController::class, 'charity']);
+    Route::get('/relief', [\App\Http\Controllers\MissionManagementController::class, 'relief']);
+    Route::get('/reports', [\App\Http\Controllers\MissionManagementController::class, 'reports']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/missions')->group(function () {
+    Route::get('/', [\App\Http\Controllers\MissionManagementController::class, 'memberOpportunities']);
+});
 Route::prefix('v1/auth')->middleware(['web', 'throttle:10,1'])->group(function () {
     Route::post('/register', [\App\Http\Controllers\AuthController::class, 'register']);
     Route::post('/login', [\App\Http\Controllers\AuthController::class, 'login']);

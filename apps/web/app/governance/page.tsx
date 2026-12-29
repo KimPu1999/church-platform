@@ -1,0 +1,3 @@
+import { PublicShell } from '@/components/site';
+export const metadata = { title: 'Church Governance | Grace Community Church' };
+export default function Page() { return <PublicShell><main className="mx-auto max-w-7xl px-5 py-16 lg:px-8"><p className="text-xs font-bold uppercase tracking-[.22em] text-gold">Accountability and service</p><h1 className="mt-3 font-serif text-4xl font-bold text-navy dark:text-white">Church governance</h1><p className="mt-4 max-w-2xl text-slate-500">Learn about Grace Community’s approved governance structure and servant leadership. Confidential meeting records remain private.</p></main></PublicShell>; }

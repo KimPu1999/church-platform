@@ -35,6 +35,8 @@ The application code intentionally remains under `apps/web` and `apps/api`; thes
 - Finance, reports and analytics
 - Member portal and ministry leadership
 - Assets, equipment loans, facilities, maintenance and inventory
+- Mission projects, missionaries, outreach, charity and relief operations
+- Church governance, boards, committees, meetings, policies and resolutions
 - Roles, permissions, audit logs and system health
 - Light, dark and system themes
 
@@ -125,3 +127,5 @@ Review `docs/production-deployment.md`, `.env.production.example`, and `docker-c
 ## Known limitations
 
 Queued PDF/XLSX exports, FFmpeg media processing, OAuth provider connections, private document download handlers, full camera QR scanning, notification workers, and some advanced workflow editors remain extension points. They are represented by permissioned routes and database foundations where applicable; the application does not fabricate production records or metrics.
+
+Mission management uses the existing finance ledger and member identities. Beneficiary identifiers are stored as restricted references, mission dashboard metrics are aggregate-only, and public project visibility requires an explicit `public_allowed` flag.
