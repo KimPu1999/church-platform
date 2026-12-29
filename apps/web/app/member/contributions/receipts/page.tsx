@@ -1,0 +1,1 @@
+import { FinancePlaceholder } from '@/components/finance-management'; export default function Page() { return <FinancePlaceholder title="My contribution receipts" description="Receipt access is limited to the authenticated member account." />; }

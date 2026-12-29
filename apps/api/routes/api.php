@@ -327,3 +327,18 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/fel
     Route::get('/events', [\App\Http\Controllers\EventManagementController::class, 'fellowshipEvents']);
     Route::post('/events', [\App\Http\Controllers\EventManagementController::class, 'store']);
 });
+
+// Phase 14 finance API. Financial data is private, permissioned, and never a payment processor.
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/finance')->group(function () {
+    Route::get('/overview', [\App\Http\Controllers\FinanceManagementController::class, 'overview']);
+    Route::get('/statistics', [\App\Http\Controllers\FinanceManagementController::class, 'statistics']);
+    Route::get('/reports', [\App\Http\Controllers\FinanceManagementController::class, 'reports']);
+    Route::get('/{type}', [\App\Http\Controllers\FinanceManagementController::class, 'index']);
+    Route::post('/{type}', [\App\Http\Controllers\FinanceManagementController::class, 'storeTransaction']);
+    Route::post('/offerings/batches', [\App\Http\Controllers\FinanceManagementController::class, 'storeOffering']);
+    Route::post('/{type}/{id}/{action}', [\App\Http\Controllers\FinanceManagementController::class, 'action']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/contributions')->group(function () {
+    Route::get('/', [\App\Http\Controllers\FinanceManagementController::class, 'memberContributions']);
+    Route::get('/receipts', [\App\Http\Controllers\FinanceManagementController::class, 'memberContributions']);
+});

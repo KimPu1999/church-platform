@@ -1,0 +1,1 @@
+import { FinancePlaceholder } from '@/components/finance-management'; export default function Page() { return <FinancePlaceholder title="My contributions" description="Only your own verified contribution records and receipts are available here." />; }

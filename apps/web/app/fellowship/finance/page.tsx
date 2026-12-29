@@ -1,0 +1,1 @@
+import { FinancePlaceholder } from '@/components/finance-management'; export default function Page() { return <FinancePlaceholder title="Fellowship finance" description="This workspace is scoped to the fellowships assigned to the authenticated treasurer." />; }
