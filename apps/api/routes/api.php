@@ -32,6 +32,7 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::get('/dashboard', [\App\Http\Controllers\PrayerMinistryController::class, 'dashboard']);
     Route::get('/categories', [\App\Http\Controllers\PrayerMinistryController::class, 'categories']);
     Route::post('/categories', [\App\Http\Controllers\PrayerMinistryController::class, 'storeCategory']);
+    Route::patch('/categories/{category}', [\App\Http\Controllers\PrayerMinistryController::class, 'updateCategory']);
     Route::get('/settings', [\App\Http\Controllers\PrayerMinistryController::class, 'settings']);
     Route::patch('/settings', [\App\Http\Controllers\PrayerMinistryController::class, 'updateSettings']);
     Route::post('/requests/{prayerRequest}/review', [\App\Http\Controllers\PrayerMinistryController::class, 'reviewRequest']);
@@ -44,7 +45,23 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::get('/meetings', [\App\Http\Controllers\PrayerMinistryController::class, 'meetings']);
     Route::post('/meetings', [\App\Http\Controllers\PrayerMinistryController::class, 'storeMeeting']);
 });
+// Friendly Step 04/05 resource names. These aliases keep the existing API stable
+// while allowing the admin and member portals to use the requested URLs.
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/attendance/service-types')->group(function () {
+    Route::get('/', [\App\Http\Controllers\AttendanceManagementController::class, 'types']);
+    Route::post('/', [\App\Http\Controllers\AttendanceManagementController::class, 'createType']);
+    Route::patch('/{type}', [\App\Http\Controllers\AttendanceManagementController::class, 'updateType']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/prayer')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\PrayerMinistryController::class, 'dashboard']);
+    Route::get('/categories', [\App\Http\Controllers\PrayerMinistryController::class, 'categories']);
+    Route::post('/categories', [\App\Http\Controllers\PrayerMinistryController::class, 'storeCategory']);
+    Route::patch('/categories/{category}', [\App\Http\Controllers\PrayerMinistryController::class, 'updateCategory']);
+    Route::get('/settings', [\App\Http\Controllers\PrayerMinistryController::class, 'settings']);
+    Route::patch('/settings', [\App\Http\Controllers\PrayerMinistryController::class, 'updateSettings']);
+});
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/prayer-ministry')->group(function () {
+    Route::get('/categories', [\App\Http\Controllers\PrayerMinistryController::class, 'categories']);
     Route::patch('/requests/{prayerRequest}/privacy', [\App\Http\Controllers\PrayerMinistryController::class, 'updateOwnRequest']);
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/prayer-team')->group(function () {
@@ -215,6 +232,13 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/mem
     Route::get('/prayer-requests', [\App\Http\Controllers\PrayerRequestManagementController::class, 'memberIndex']);
     Route::post('/prayer-requests', [\App\Http\Controllers\PrayerRequestManagementController::class, 'memberStore']);
     Route::get('/prayer-requests/{prayerRequest}', [\App\Http\Controllers\PrayerRequestManagementController::class, 'memberShow']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/prayer')->group(function () {
+    Route::get('/categories', [\App\Http\Controllers\PrayerMinistryController::class, 'categories']);
+    Route::get('/requests', [\App\Http\Controllers\PrayerRequestManagementController::class, 'memberIndex']);
+    Route::post('/requests', [\App\Http\Controllers\PrayerRequestManagementController::class, 'memberStore']);
+    Route::get('/requests/{prayerRequest}', [\App\Http\Controllers\PrayerRequestManagementController::class, 'memberShow']);
+    Route::patch('/requests/{prayerRequest}/privacy', [\App\Http\Controllers\PrayerMinistryController::class, 'updateOwnRequest']);
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/prayer-team')->group(function () {
     Route::get('/assignments', [\App\Http\Controllers\PrayerRequestManagementController::class, 'assignments']);

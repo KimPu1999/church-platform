@@ -30,8 +30,7 @@ class PrayerMinistryController extends Controller
 
     public function categories(Request $request)
     {
-        $this->permission($request, 'prayer.review');
-        return response()->json(['data' => DB::table('prayer_request_categories')->where('status', 'active')->orderBy('display_order')->get()]);
+        return response()->json(['data' => DB::table('prayer_request_categories')->where('status', 'active')->orderBy('display_order')->orderBy('name')->get()]);
     }
 
     public function storeCategory(Request $request)
@@ -40,6 +39,33 @@ class PrayerMinistryController extends Controller
         $data = $request->validate(['name' => 'required|string|max:150', 'myanmar_name' => 'nullable|string|max:150', 'code' => 'required|string|max:60|unique:prayer_request_categories,code', 'description' => 'nullable|string|max:2000', 'parent_category_id' => 'nullable|exists:prayer_request_categories,id', 'display_order' => 'nullable|integer|min:0']);
         $id = DB::table('prayer_request_categories')->insertGetId([...$data, 'slug' => Str::slug($data['name']).'-'.Str::lower(Str::random(4)), 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
         return response()->json(['data' => DB::table('prayer_request_categories')->find($id)], 201);
+    }
+
+    public function updateCategory(Request $request, int $category)
+    {
+        $this->permission($request, 'prayer.manage_settings');
+        $row = DB::table('prayer_request_categories')->where('id', $category)->firstOrFail();
+        $data = $request->validate([
+            'name' => 'sometimes|string|max:150',
+            'myanmar_name' => 'nullable|string|max:150',
+            'description' => 'nullable|string|max:2000',
+            'parent_category_id' => 'nullable|integer',
+            'display_order' => 'nullable|integer|min:0',
+            'status' => 'nullable|in:active,archived',
+        ]);
+        if (isset($data['parent_category_id'])) {
+            abort_if((int) $data['parent_category_id'] === $category, 422, 'A category cannot be its own parent.');
+            abort_unless(DB::table('prayer_request_categories')->where('id', $data['parent_category_id'])->exists(), 422, 'Parent category not found.');
+            $parent = (int) $data['parent_category_id'];
+            $visited = [$category];
+            while ($parent > 0) {
+                abort_if(in_array($parent, $visited, true), 422, 'Circular category relationships are not allowed.');
+                $visited[] = $parent;
+                $parent = (int) (DB::table('prayer_request_categories')->where('id', $parent)->value('parent_category_id') ?? 0);
+            }
+        }
+        DB::table('prayer_request_categories')->where('id', $row->id)->update([...$data, 'updated_at' => now()]);
+        return response()->json(['data' => DB::table('prayer_request_categories')->find($category)]);
     }
 
     public function settings(Request $request)

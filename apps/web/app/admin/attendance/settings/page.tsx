@@ -1,1 +1,1 @@
-import AttendancePlaceholder from '@/components/attendance-placeholder'; export default function Page(){return <AttendancePlaceholder title="Attendance settings" description="Configure attendance types, check-in windows, roster policy, closing rules and correction approval policy."/>}
+import { AttendanceSettingsPage } from '@/components/step-attendance-prayer'; export default function Page(){return <AttendanceSettingsPage/>}

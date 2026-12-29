@@ -1,1 +1,1 @@
-import AttendancePlaceholder from '@/components/attendance-placeholder'; export default function Page(){return <AttendancePlaceholder title="Visitor attendance" description="Record identified visitors or anonymous counts without automatically creating member profiles."/>}
+import { VisitorWorkspacePage } from '@/components/step-attendance-prayer'; export default function Page(){return <VisitorWorkspacePage/>}
