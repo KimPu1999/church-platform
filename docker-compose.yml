@@ -20,7 +20,12 @@ services:
     working_dir: /var/www/html
     command: php artisan serve --host=0.0.0.0 --port=8000
     ports: ["8000:8000"]
-    volumes: [./apps/api:/var/www/html]
+    # Keep the source tree live-mounted while preserving Composer dependencies
+    # installed during the image build. Without this anonymous volume, the
+    # bind mount hides vendor/autoload.php and Laravel returns Internal Server Error.
+    volumes:
+      - ./apps/api:/var/www/html
+      - /var/www/html/vendor
     environment:
       APP_NAME: "Church Management Platform"
       APP_ENV: local

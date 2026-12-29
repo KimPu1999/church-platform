@@ -198,3 +198,25 @@ Phase 16 adds `2026_01_16_000001_complete_member_portal.php` for member update r
 The member API adds `/api/v1/member/dashboard`, profile, digital ID, family, fellowships, attendance history, and portal settings endpoints. Member data is resolved from the authenticated account's linked member record; no user-supplied member ID is trusted for personal data. The responsive member portal adds the dashboard, digital ID, family, fellowship, attendance, notification, report, contribution, and account-settings route surfaces under `/member/*`.
 
 PWA service-worker caching, web push delivery, full profile-review UI, QR scanning/printing, and complete member-side editors remain follow-up integrations. Existing public authentication and Sanctum session flows are preserved.
+
+## Phase 17 system audit and Internal Server Error remediation
+
+The audit confirmed the immediate Laravel startup failure: `apps/api/vendor/autoload.php` is unavailable in the local checkout. Docker had an additional confirmed issue: its `./apps/api:/var/www/html` bind mount hid the Composer `vendor` directory installed while building the API image. `docker-compose.yml` now mounts `/var/www/html/vendor` as a separate anonymous volume so the installed autoloader remains visible.
+
+For Docker, rebuild and start the API with:
+
+```bash
+docker compose build api
+docker compose up
+```
+
+For a non-Docker local API, install dependencies first:
+
+```bash
+cd apps/api
+composer install
+php artisan migrate --seed
+php artisan serve
+```
+
+The full audit evidence and status matrix are recorded in `docs/PHASE17_AUDIT.md`. No production data reset, destructive migration, or secret value is included in the audit.
