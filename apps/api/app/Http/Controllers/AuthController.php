@@ -36,7 +36,7 @@ class AuthController extends Controller
         }
         if (!$user || !Hash::check($data['password'], $user->password)) { DB::table('security_events')->insert(['event' => 'auth.login_failed', 'ip_address' => $request->ip(), 'user_agent' => $request->userAgent(), 'metadata' => json_encode(['identifier' => $data['email']]), 'created_at' => now()]); throw ValidationException::withMessages(['email' => 'The provided credentials are incorrect.']); }
         if ($user->account_status !== 'active') throw ValidationException::withMessages(['email' => 'This account is not active. Please contact the church office.']);
-        if ($user->mfa_confirmed_at && in_array($user->auth_role, ['super_admin', 'church_admin', 'pastor', 'church_secretary', 'finance_officer'], true)) { $request->session()->put('mfa_pending_user_id', $user->id); return response()->json(['mfa_required' => true, 'message' => 'Enter your authenticator code.'], 202); }
+        if ($user->mfa_confirmed_at) { $request->session()->put('mfa_pending_user_id', $user->id); return response()->json(['mfa_required' => true, 'message' => 'Enter your authenticator code.'], 202); }
         $request->session()->regenerate(); auth()->login($user, (bool) ($data['remember'] ?? false)); $user->forceFill(['last_login_at' => now()])->save(); DB::table('security_events')->insert(['actor_id' => $user->id, 'event' => 'auth.login_succeeded', 'ip_address' => $request->ip(), 'user_agent' => $request->userAgent(), 'created_at' => now()]);
         return response()->json(['user' => $user->load('roles'), 'redirect' => $this->redirectFor($user)]);
     }

@@ -14,7 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->redirectGuestsTo(function (Request $request): ?string {
-            return $request->expectsJson() ? null : route('login');
+            return ($request->is('api/*') || $request->expectsJson()) ? null : route('login');
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -1,2 +1,2 @@
-import SermonPlaceholder from '@/components/sermon-placeholder';
-export default function Page() { return <SermonPlaceholder title="Member sermon library" description="Approved sermon resources available to authenticated members." />; }
+import { MemberSermonsPage } from '@/components/member-portal';
+export default function Page() { return <MemberSermonsPage />; }

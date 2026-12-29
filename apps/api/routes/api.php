@@ -8,6 +8,10 @@ use App\Http\Middleware\AuditActivity;
 use App\Http\Middleware\PermissionMiddleware;
 
 Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 'church-api']));
+Route::middleware('throttle:10,1')->prefix('v1/member-access')->group(function () {
+    Route::post('/activate', [\App\Http\Controllers\MemberPortalAccessController::class, 'activate']);
+});
+Route::middleware(['web', 'throttle:10,1'])->post('/v1/auth/mfa/challenge', [\App\Http\Controllers\MfaController::class, 'challenge']);
 Route::prefix('v1/public/prayer-ministry')->middleware('throttle:30,1')->group(function () {
     Route::get('/requests', [\App\Http\Controllers\PrayerMinistryController::class, 'publicRequests']);
 });
@@ -345,9 +349,27 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->group(function
     Route::get('/v1/admin/dashboard', [\App\Http\Controllers\AdminDashboardController::class, 'overview'])->middleware(\App\Http\Middleware\PermissionMiddleware::class . ':reports.view');
     Route::prefix('v1/admin/dashboard')->middleware(\App\Http\Middleware\PermissionMiddleware::class . ':reports.view')->group(function () { Route::get('/overview', [\App\Http\Controllers\DashboardController::class, 'overview']); Route::get('/member-statistics', [\App\Http\Controllers\DashboardController::class, 'memberStatistics']); Route::get('/fellowship-statistics', [\App\Http\Controllers\DashboardController::class, 'fellowshipStatistics']); Route::get('/attendance', [\App\Http\Controllers\DashboardController::class, 'attendance']); Route::get('/annual-summary', [\App\Http\Controllers\DashboardController::class, 'annualSummary']); Route::get('/announcements', [\App\Http\Controllers\DashboardController::class, 'announcements']); Route::get('/upcoming-events', [\App\Http\Controllers\DashboardController::class, 'upcomingEvents']); Route::get('/recent-albums', [\App\Http\Controllers\DashboardController::class, 'recentAlbums']); Route::get('/recent-activities', [\App\Http\Controllers\DashboardController::class, 'recentActivities']); Route::get('/pending-tasks', [\App\Http\Controllers\DashboardController::class, 'pendingTasks']); Route::get('/report-summary', [\App\Http\Controllers\DashboardController::class, 'reportSummary']); });
     Route::prefix('v1/admin/members')->group(function () { Route::get('/statistics', [\App\Http\Controllers\MemberManagementController::class, 'statistics']); Route::get('/duplicates', [\App\Http\Controllers\MemberManagementController::class, 'duplicates']); Route::get('/export', [\App\Http\Controllers\MemberManagementController::class, 'export']); Route::post('/', [\App\Http\Controllers\MemberManagementController::class, 'store']); Route::get('/', [\App\Http\Controllers\MemberManagementController::class, 'index']); Route::get('/{member}', [\App\Http\Controllers\MemberManagementController::class, 'show']); Route::patch('/{member}', [\App\Http\Controllers\MemberManagementController::class, 'update']); Route::post('/{member}/archive', [\App\Http\Controllers\MemberManagementController::class, 'archive']); Route::post('/{member}/restore', [\App\Http\Controllers\MemberManagementController::class, 'restore']); Route::get('/{member}/history', [\App\Http\Controllers\MemberManagementController::class, 'historyTimeline']); Route::post('/{member}/status', [\App\Http\Controllers\MemberManagementController::class, 'status']); Route::get('/{member}/fellowships', [\App\Http\Controllers\MemberManagementController::class, 'fellowships']); Route::post('/{member}/fellowships', [\App\Http\Controllers\MemberManagementController::class, 'assignFellowship']); Route::get('/{member}/baptism', [\App\Http\Controllers\MemberManagementController::class, 'baptism']); Route::post('/{member}/baptism', [\App\Http\Controllers\MemberManagementController::class, 'saveBaptism']); Route::get('/{member}/documents', [\App\Http\Controllers\MemberManagementController::class, 'documents']); Route::post('/{member}/documents', [\App\Http\Controllers\MemberManagementController::class, 'uploadDocument']); Route::get('/{member}/id-card', [\App\Http\Controllers\MemberManagementController::class, 'idCard']); });
+    Route::prefix('v1/admin/member-portal')->group(function () {
+        Route::get('/overview', [\App\Http\Controllers\MemberPortalAccessController::class, 'overview']);
+    });
+    Route::prefix('v1/admin/members/{member}/portal')->group(function () {
+        Route::get('/', [\App\Http\Controllers\MemberPortalAccessController::class, 'status']);
+        Route::post('/invite', [\App\Http\Controllers\MemberPortalAccessController::class, 'invite']);
+        Route::post('/suspend', [\App\Http\Controllers\MemberPortalAccessController::class, 'suspend']);
+        Route::post('/restore', [\App\Http\Controllers\MemberPortalAccessController::class, 'restore']);
+        Route::post('/invite/revoke', [\App\Http\Controllers\MemberPortalAccessController::class, 'revokeInvitation']);
+    });
     Route::prefix('v1/admin')->middleware(PermissionMiddleware::class . ':users.view')->group(function () { Route::get('/users', [\App\Http\Controllers\AdminUserController::class, 'index']); Route::post('/users', [\App\Http\Controllers\AdminUserController::class, 'store']); Route::get('/users/{user}', [\App\Http\Controllers\AdminUserController::class, 'show']); Route::patch('/users/{user}', [\App\Http\Controllers\AdminUserController::class, 'update']); Route::post('/users/{user}/approve', [\App\Http\Controllers\AdminUserController::class, 'approve']); Route::post('/users/{user}/suspend', [\App\Http\Controllers\AdminUserController::class, 'suspend']); Route::post('/users/{user}/activate', [\App\Http\Controllers\AdminUserController::class, 'activate']); Route::get('/roles', [\App\Http\Controllers\AdminUserController::class, 'roles']); Route::get('/permissions', [\App\Http\Controllers\AdminUserController::class, 'permissions']); Route::get('/audit-logs', [\App\Http\Controllers\AdminUserController::class, 'auditLogs']); });
     Route::apiResource('members', MemberController::class);
     Route::get('/v1/members/dashboard', [\App\Http\Controllers\MemberDashboardController::class, 'index']);
+    Route::prefix('v1/member')->group(function () {
+        Route::get('/announcements', [\App\Http\Controllers\MemberPortalController::class, 'announcements']);
+        Route::get('/events', [\App\Http\Controllers\MemberPortalController::class, 'events']);
+        Route::post('/events/{event}/register', [\App\Http\Controllers\MemberPortalController::class, 'registerEvent']);
+        Route::get('/sermons', [\App\Http\Controllers\MemberPortalController::class, 'sermons']);
+        Route::get('/support', [\App\Http\Controllers\MemberPortalController::class, 'support']);
+        Route::post('/support', [\App\Http\Controllers\MemberPortalController::class, 'storeSupport']);
+    });
     Route::prefix('v1/members')->group(function () {
         Route::get('/', [\App\Http\Controllers\CoreMemberController::class, 'index']);
         Route::post('/', [\App\Http\Controllers\CoreMemberController::class, 'store']);

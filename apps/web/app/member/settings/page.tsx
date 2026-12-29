@@ -1,1 +1,1 @@
-import { MemberPlaceholder } from '@/components/member-portal'; export default function Page(){return <MemberPlaceholder title="Account settings"/>;}
+import { MemberSettingsPage } from '@/components/member-portal'; export default function Page(){return <MemberSettingsPage/>;}

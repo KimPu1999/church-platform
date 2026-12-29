@@ -1,2 +1,2 @@
-import EventPlaceholder from '@/components/event-placeholder';
-export default function Page() { return <EventPlaceholder title="Member events" description="Eligible public and church-member events with registration status." />; }
+import { MemberEventsPage } from '@/components/member-portal';
+export default function Page() { return <MemberEventsPage />; }
