@@ -21,8 +21,8 @@ Artisan::command('church:create-admin', function () {
         $this->error('Name/email is invalid or the email is already registered.');
         return 1;
     }
-    if (!is_string($password) || strlen($password) < 10 || $password !== $confirmation || !preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password) || !preg_match('/[0-9]/', $password)) {
-        $this->error('Password must be at least 10 characters and include upper, lower and numeric characters.');
+    if (!is_string($password) || strlen($password) < 8 || strlen($password) > 12 || $password !== $confirmation || !preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password) || !preg_match('/[0-9]/', $password)) {
+        $this->error('Password must be 8-12 characters and include upper, lower and numeric characters.');
         return 1;
     }
     if ($churchName === '') {
