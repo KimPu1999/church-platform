@@ -370,3 +370,50 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::get('/', [\App\Http\Controllers\SystemHealthController::class, 'show']);
 });
 Route::get('/v1/health', [\App\Http\Controllers\SystemHealthController::class, 'publicHealth'])->middleware('throttle:30,1');
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin')->group(function () {
+    Route::get('/ministries/overview', [\App\Http\Controllers\MinistryManagementController::class, 'overview']);
+    Route::get('/ministries/categories', [\App\Http\Controllers\MinistryManagementController::class, 'categories']);
+    Route::get('/ministries', [\App\Http\Controllers\MinistryManagementController::class, 'index']);
+    Route::post('/ministries', [\App\Http\Controllers\MinistryManagementController::class, 'store']);
+    Route::get('/ministries/{ministry}', [\App\Http\Controllers\MinistryManagementController::class, 'show']);
+    Route::post('/ministries/{ministry}/members', [\App\Http\Controllers\MinistryManagementController::class, 'addMember']);
+    Route::post('/ministries/{ministry}/leaders', [\App\Http\Controllers\MinistryManagementController::class, 'addLeader']);
+    Route::get('/committees', [\App\Http\Controllers\MinistryManagementController::class, 'committees']);
+    Route::get('/church-leadership', [\App\Http\Controllers\MinistryManagementController::class, 'leadership']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/ministry')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\MinistryManagementController::class, 'portal']);
+    Route::get('/my-ministries', [\App\Http\Controllers\MinistryManagementController::class, 'portal']);
+});
+
+// Phase 21 asset, facilities and consumable inventory APIs.
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin')->group(function () {
+    Route::get('/assets/overview', [\App\Http\Controllers\AssetManagementController::class, 'overview']);
+    Route::get('/assets/statistics', [\App\Http\Controllers\AssetManagementController::class, 'statistics']);
+    Route::get('/assets/categories', [\App\Http\Controllers\AssetManagementController::class, 'categories']);
+    Route::post('/assets/categories', [\App\Http\Controllers\AssetManagementController::class, 'storeCategory']);
+    Route::get('/assets/locations', [\App\Http\Controllers\AssetManagementController::class, 'locations']);
+    Route::get('/assets/assignments', [\App\Http\Controllers\AssetManagementController::class, 'assignments']);
+    Route::get('/assets/loans', [\App\Http\Controllers\AssetManagementController::class, 'loans']);
+    Route::get('/assets/maintenance', [\App\Http\Controllers\AssetManagementController::class, 'maintenance']);
+    Route::get('/assets/audits', [\App\Http\Controllers\AssetManagementController::class, 'audits']);
+    Route::post('/assets/audits', [\App\Http\Controllers\AssetManagementController::class, 'createAudit']);
+    Route::get('/assets/disposals', [\App\Http\Controllers\AssetManagementController::class, 'disposals']);
+    Route::post('/assets/disposals', [\App\Http\Controllers\AssetManagementController::class, 'createDisposal']);
+    Route::get('/assets', [\App\Http\Controllers\AssetManagementController::class, 'index']);
+    Route::post('/assets', [\App\Http\Controllers\AssetManagementController::class, 'store']);
+    Route::get('/assets/{id}', [\App\Http\Controllers\AssetManagementController::class, 'show']);
+    Route::patch('/assets/{id}', [\App\Http\Controllers\AssetManagementController::class, 'update']);
+    Route::post('/assets/{id}/archive', [\App\Http\Controllers\AssetManagementController::class, 'archive']);
+    Route::post('/assets/{id}/assignments', [\App\Http\Controllers\AssetManagementController::class, 'assign']);
+    Route::post('/assets/loans', [\App\Http\Controllers\AssetManagementController::class, 'createLoan']);
+    Route::post('/assets/loans/{id}/{action}', [\App\Http\Controllers\AssetManagementController::class, 'loanAction']);
+    Route::post('/assets/maintenance', [\App\Http\Controllers\AssetManagementController::class, 'createMaintenance']);
+    Route::get('/facilities', [\App\Http\Controllers\AssetManagementController::class, 'facilities']);
+    Route::post('/facilities', [\App\Http\Controllers\AssetManagementController::class, 'storeFacility']);
+    Route::get('/inventory/items', [\App\Http\Controllers\AssetManagementController::class, 'inventory']);
+    Route::post('/inventory/{type}', [\App\Http\Controllers\AssetManagementController::class, 'stockMovement']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/ministry')->group(function () {
+    Route::get('/assets', [\App\Http\Controllers\AssetManagementController::class, 'index']);
+});

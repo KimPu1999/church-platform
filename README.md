@@ -249,4 +249,28 @@ Phase 19 adds evidence-based repository discovery and feature matrix reports und
 
 The audit does not mark runtime functionality as verified without runtime evidence. Laravel execution remains blocked until `composer install` provides `apps/api/vendor/autoload.php`; Docker, PostgreSQL, Redis, E2E, backup restore, and Laravel authorization tests require an actual isolated runtime environment.
 
+## Phase 20 ministry and leadership management
+
+Phase 20 adds `2026_01_20_000001_complete_ministry_management.php` without duplicating church members, fellowships, users, or finance ledgers. It introduces configurable ministry categories, ministries, ministry memberships, ministry leadership terms, church leadership terms, leadership appointments, committees, committee members/meetings/resolutions, and year-scoped ministry annual records.
+
+Protected APIs are under `/api/v1/admin/ministries`, `/api/v1/admin/committees`, and `/api/v1/admin/church-leadership`; the ministry leader portal uses `/api/v1/ministry/dashboard` and `/api/v1/ministry/my-ministries`. Permissions include ministry viewing/creation, member and leader assignment, committee access, leadership access, and ministry portal access. All new operations use existing member identities and audit middleware.
+
+The web app adds ministry and leadership dashboards plus route surfaces for ministry profiles, members, leaders, activities, meetings, budgets, documents, reports, history, categories, years, committees, elections, church leadership, and ministry leader portal pages. Full meeting-minute editors, election workflows, file processing, queued exports, notifications, and complete budget/report forms remain follow-up integrations.
+
 Use `./scripts/deploy-production.sh --plan` for a non-mutating deployment plan. Applying a deployment requires `PRODUCTION_AUTHORIZED=true`. The script never resets volumes or automatically reverses migrations. Docker image builds, TLS validation, database migrations, queue processing, backups, and production smoke tests require real deployment infrastructure and remain operator responsibilities.
+
+## Phase 21 — Assets, Facilities and Inventory
+
+Phase 21 adds the extensible asset foundation in `apps/api` and the responsive admin route surfaces in `apps/web`.
+
+- Database migration: `apps/api/database/migrations/2026_01_21_000001_complete_asset_management.php`
+- API controller: `apps/api/app/Http/Controllers/AssetManagementController.php`
+- Admin dashboard: `/admin/assets`
+- Asset routes include registration, profiles, categories, locations, assignments, loans, returns, QR scan/labels, maintenance, warranties, audits, disposals, vehicles and reports.
+- Facility routes include facilities, buildings, rooms, inspections and calendar.
+- Inventory routes include items, stock-in, stock-out and adjustments.
+- Ministry member route surfaces are available at `/ministry/assets`, `/ministry/assets/requests` and `/ministry/asset-loans`.
+
+Asset IDs use a transaction-locked sequence derived from the permanent asset table ID and are never reused. Assignment, loan, maintenance, stock and disposal records are retained for history. Consumable stock uses a movement ledger and rejects negative stock. Costs remain permissioned API fields and asset registration does not create finance entries automatically.
+
+The migration is additive and intentionally does not duplicate Phase 12 venue bookings or Phase 14 finance journals. Facility booking and finance journal references remain integration points for the next hardening pass. QR PDF generation, private document storage, queued exports/reminders, import jobs, and full Laravel feature tests require the missing Composer/Docker runtime dependencies described below.
