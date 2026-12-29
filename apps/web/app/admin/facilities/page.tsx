@@ -1,1 +1,1 @@
-import { AssetPlaceholder } from '@/components/asset-management'; export default function Page(){return <AssetPlaceholder title="Church facilities"/>;}
+import { FacilityDashboard } from '@/components/facility-operations'; export default function Page(){return <FacilityDashboard/>;}

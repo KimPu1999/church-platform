@@ -8,6 +8,35 @@ use App\Http\Middleware\AuditActivity;
 use App\Http\Middleware\PermissionMiddleware;
 
 Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 'church-api']));
+Route::prefix('v1/public/library')->middleware('throttle:30,1')->group(function () {
+    Route::get('/catalog', [\App\Http\Controllers\LibraryManagementController::class, 'publicCatalog']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/facility-operations')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\FacilityOperationsController::class, 'dashboard']);
+    Route::get('/buildings', [\App\Http\Controllers\FacilityOperationsController::class, 'buildings']);
+    Route::post('/buildings', [\App\Http\Controllers\FacilityOperationsController::class, 'storeBuilding']);
+    Route::get('/rooms', [\App\Http\Controllers\FacilityOperationsController::class, 'rooms']);
+    Route::post('/rooms', [\App\Http\Controllers\FacilityOperationsController::class, 'storeRoom']);
+    Route::get('/reservations', [\App\Http\Controllers\FacilityOperationsController::class, 'reservations']);
+    Route::post('/reservations', [\App\Http\Controllers\FacilityOperationsController::class, 'createReservation']);
+    Route::get('/equipment', [\App\Http\Controllers\FacilityOperationsController::class, 'equipment']);
+    Route::get('/maintenance', [\App\Http\Controllers\FacilityOperationsController::class, 'maintenance']);
+    Route::get('/cleaning', [\App\Http\Controllers\FacilityOperationsController::class, 'cleaning']);
+    Route::get('/utilities', [\App\Http\Controllers\FacilityOperationsController::class, 'utilities']);
+    Route::get('/reports', [\App\Http\Controllers\FacilityOperationsController::class, 'reports']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/library')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\LibraryManagementController::class, 'dashboard']);
+    Route::get('/catalog', [\App\Http\Controllers\LibraryManagementController::class, 'catalog']);
+    Route::post('/catalog', [\App\Http\Controllers\LibraryManagementController::class, 'storeCatalog']);
+    Route::get('/loans', [\App\Http\Controllers\LibraryManagementController::class, 'loans']);
+    Route::get('/reservations', [\App\Http\Controllers\LibraryManagementController::class, 'reservations']);
+    Route::get('/acquisitions', [\App\Http\Controllers\LibraryManagementController::class, 'acquisitions']);
+    Route::get('/reports', [\App\Http\Controllers\LibraryManagementController::class, 'reports']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/library')->group(function () {
+    Route::get('/', [\App\Http\Controllers\LibraryManagementController::class, 'memberPortal']);
+});
 Route::prefix('v1/public/governance')->middleware('throttle:30,1')->group(function () {
     Route::get('/overview', [\App\Http\Controllers\GovernanceManagementController::class, 'publicOverview']);
 });

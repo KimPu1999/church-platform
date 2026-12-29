@@ -37,6 +37,8 @@ The application code intentionally remains under `apps/web` and `apps/api`; thes
 - Assets, equipment loans, facilities, maintenance and inventory
 - Mission projects, missionaries, outreach, charity and relief operations
 - Church governance, boards, committees, meetings, policies and resolutions
+- Facility operations, room reservations, maintenance, cleaning and utilities
+- Church library catalog, physical copies, loans, reservations and digital resources
 - Roles, permissions, audit logs and system health
 - Light, dark and system themes
 
