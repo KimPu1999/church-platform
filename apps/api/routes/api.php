@@ -369,3 +369,4 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/mem
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/system-health')->group(function () {
     Route::get('/', [\App\Http\Controllers\SystemHealthController::class, 'show']);
 });
+Route::get('/v1/health', [\App\Http\Controllers\SystemHealthController::class, 'publicHealth'])->middleware('throttle:30,1');

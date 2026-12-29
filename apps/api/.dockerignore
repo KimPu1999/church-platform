@@ -1,0 +1,6 @@
+
+.env*
+vendor
+storage/app/private
+storage/logs/*
+tests

@@ -1,0 +1,12 @@
+
+.git
+.github
+node_modules
+apps/web/node_modules
+apps/web/.next
+apps/api/vendor
+apps/api/.env*
+backups
+storage/app/private
+*.dump
+*.sql
