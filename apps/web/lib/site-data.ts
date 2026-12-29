@@ -1,8 +1,8 @@
 export type Locale = 'en' | 'my';
 
 export const copy = {
-  en: { home: 'Home', about: 'About', leadership: 'Leadership', announcements: 'Announcements', events: 'Events', fellowships: 'Fellowships', gallery: 'Gallery', sermons: 'Sermons', contact: 'Contact', giving: 'Giving', prayer: 'Prayer request', login: 'Member login', learnMore: 'Learn more', viewAll: 'View all', readMore: 'Read more', visit: 'Plan your visit', demo: 'Demo content' },
-  my: { home: 'ပင်မစာမျက်နှာ', about: 'အသင်းတော်အကြောင်း', leadership: 'ခေါင်းဆောင်များ', announcements: 'ကြေညာချက်များ', events: 'ပွဲများ', fellowships: 'မိတ်သဟာယများ', gallery: 'ဓာတ်ပုံပြခန်း', sermons: 'တရားဒေသနာများ', contact: 'ဆက်သွယ်ရန်', giving: 'လှူဒါန်းရန်', prayer: 'ဆုတောင်းမေတ္တာ', login: 'အသင်းသားဝင်ရန်', learnMore: 'ပိုမိုလေ့လာရန်', viewAll: 'အားလုံးကြည့်ရန်', readMore: 'ဆက်လက်ဖတ်ရှုရန်', visit: 'လာရောက်ရန်စီစဉ်ပါ', demo: 'နမူနာအကြောင်းအရာ' },
+  en: { home: 'Home', about: 'About', leadership: 'Leadership', announcements: 'Announcements', events: 'Events', fellowships: 'Fellowships', gallery: 'Gallery', sermons: 'Sermons', contact: 'Contact', giving: 'Giving', prayer: 'Prayer request', login: 'Member login', learnMore: 'Learn more', viewAll: 'View all', readMore: 'Read more', visit: 'Plan your visit' },
+  my: { home: 'ပင်မစာမျက်နှာ', about: 'အသင်းတော်အကြောင်း', leadership: 'ခေါင်းဆောင်များ', announcements: 'ကြေညာချက်များ', events: 'ပွဲများ', fellowships: 'မိတ်သဟာယများ', gallery: 'ဓာတ်ပုံပြခန်း', sermons: 'တရားဒေသနာများ', contact: 'ဆက်သွယ်ရန်', giving: 'လှူဒါန်းရန်', prayer: 'ဆုတောင်းမေတ္တာ', login: 'အသင်းသားဝင်ရန်', learnMore: 'ပိုမိုလေ့လာရန်', viewAll: 'အားလုံးကြည့်ရန်', readMore: 'ဆက်လက်ဖတ်ရှုရန်', visit: 'လာရောက်ရန်စီစဉ်ပါ' },
 } as const;
 
 export const announcements = [

@@ -386,6 +386,26 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/min
     Route::get('/my-ministries', [\App\Http\Controllers\MinistryManagementController::class, 'portal']);
 });
 
+// Phase 25 media management APIs. Provider credentials remain server-side.
+Route::get('/v1/public/watch-live', [\App\Http\Controllers\MediaManagementController::class, 'publicWatchLive'])->middleware('throttle:30,1');
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/media')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\MediaManagementController::class, 'dashboard']);
+    Route::get('/assets', [\App\Http\Controllers\MediaManagementController::class, 'assets']);
+    Route::post('/assets', [\App\Http\Controllers\MediaManagementController::class, 'storeAsset']);
+    Route::get('/livestreams', [\App\Http\Controllers\MediaManagementController::class, 'livestreams']);
+    Route::post('/livestreams', [\App\Http\Controllers\MediaManagementController::class, 'createLivestream']);
+    Route::patch('/livestreams/{id}', [\App\Http\Controllers\MediaManagementController::class, 'updateLivestream']);
+    Route::get('/series', [\App\Http\Controllers\MediaManagementController::class, 'series']);
+    Route::post('/series', [\App\Http\Controllers\MediaManagementController::class, 'storeSeries']);
+    Route::get('/podcasts', [\App\Http\Controllers\MediaManagementController::class, 'podcasts']);
+    Route::post('/podcasts', [\App\Http\Controllers\MediaManagementController::class, 'storePodcast']);
+    Route::get('/speakers', [\App\Http\Controllers\MediaManagementController::class, 'speakers']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/media')->group(function () {
+    Route::get('/', [\App\Http\Controllers\MediaManagementController::class, 'memberMedia']);
+    Route::post('/{sermon}/bookmark', [\App\Http\Controllers\MediaManagementController::class, 'bookmark']);
+});
+
 // Phase 21 asset, facilities and consumable inventory APIs.
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin')->group(function () {
     Route::get('/assets/overview', [\App\Http\Controllers\AssetManagementController::class, 'overview']);
