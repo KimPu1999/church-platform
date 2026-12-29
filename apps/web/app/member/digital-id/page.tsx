@@ -1,1 +1,1 @@
-import { MemberPlaceholder } from '@/components/member-portal'; export default function Page(){return <MemberPlaceholder title="Digital member ID"/>;}
+import { DigitalIdPage } from '@/components/attendance-prayer-operations'; export default function Page(){return <DigitalIdPage/>;}

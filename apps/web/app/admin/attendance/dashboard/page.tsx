@@ -1,1 +1,1 @@
-import { AttendanceDashboard } from '@/components/attendance-management'; export default function Page(){return <AttendanceDashboard/>}
+import { AttendanceOperationsDashboard } from '@/components/attendance-prayer-operations'; export default function Page(){return <AttendanceOperationsDashboard/>}

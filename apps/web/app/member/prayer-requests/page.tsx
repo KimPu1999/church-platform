@@ -1,2 +1,2 @@
-import PrayerPlaceholder from '@/components/prayer-placeholder';
-export default function Page() { return <PrayerPlaceholder title="My prayer requests" />; }
+import { MemberPrayerRequestsPage } from '@/components/attendance-prayer-operations';
+export default function Page() { return <MemberPrayerRequestsPage />; }

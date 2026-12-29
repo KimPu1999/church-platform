@@ -39,6 +39,8 @@ The application code intentionally remains under `apps/web` and `apps/api`; thes
 - Church governance, boards, committees, meetings, policies and resolutions
 - Facility operations, room reservations, maintenance, cleaning and utilities
 - Church library catalog, physical copies, loans, reservations and digital resources
+- Attendance operations: recurring services, revocable digital IDs, QR token check-in, stations, offline sync queue and follow-up
+- Prayer ministry: consent-based requests, approval/privacy audit, prayer chains, slots, meetings, confidential notes and public summaries
 - Roles, permissions, audit logs and system health
 - Light, dark and system themes
 
@@ -131,3 +133,5 @@ Review `docs/production-deployment.md`, `.env.production.example`, and `docker-c
 Queued PDF/XLSX exports, FFmpeg media processing, OAuth provider connections, private document download handlers, full camera QR scanning, notification workers, and some advanced workflow editors remain extension points. They are represented by permissioned routes and database foundations where applicable; the application does not fabricate production records or metrics.
 
 Mission management uses the existing finance ledger and member identities. Beneficiary identifiers are stored as restricted references, mission dashboard metrics are aggregate-only, and public project visibility requires an explicit `public_allowed` flag.
+
+Attendance and prayer extensions preserve existing records and use non-destructive migrations. Camera hardware integration, background notification delivery, and scheduled recurrence generation remain deployment-specific extension points; the API validates all submitted records before persistence.

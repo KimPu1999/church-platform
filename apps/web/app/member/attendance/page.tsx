@@ -1,1 +1,1 @@
-import { MemberPlaceholder } from '@/components/member-portal'; export default function Page(){return <MemberPlaceholder title="My attendance"/>;}
+import { MemberAttendancePage } from '@/components/attendance-prayer-operations'; export default function Page(){return <MemberAttendancePage/>;}

@@ -8,6 +8,48 @@ use App\Http\Middleware\AuditActivity;
 use App\Http\Middleware\PermissionMiddleware;
 
 Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 'church-api']));
+Route::prefix('v1/public/prayer-ministry')->middleware('throttle:30,1')->group(function () {
+    Route::get('/requests', [\App\Http\Controllers\PrayerMinistryController::class, 'publicRequests']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/attendance-operations')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\AttendanceOperationsController::class, 'dashboard']);
+    Route::get('/recurrences', [\App\Http\Controllers\AttendanceOperationsController::class, 'recurrences']);
+    Route::post('/recurrences', [\App\Http\Controllers\AttendanceOperationsController::class, 'storeRecurrence']);
+    Route::post('/recurrences/{recurrence}/generate', [\App\Http\Controllers\AttendanceOperationsController::class, 'generateRecurrenceSessions']);
+    Route::get('/stations', [\App\Http\Controllers\AttendanceOperationsController::class, 'stations']);
+    Route::post('/stations', [\App\Http\Controllers\AttendanceOperationsController::class, 'storeStation']);
+    Route::post('/check-in/digital-token', [\App\Http\Controllers\AttendanceOperationsController::class, 'tokenCheckIn']);
+    Route::post('/offline/sync', [\App\Http\Controllers\AttendanceOperationsController::class, 'syncOffline']);
+    Route::get('/follow-ups', [\App\Http\Controllers\AttendanceOperationsController::class, 'followUps']);
+    Route::post('/follow-ups', [\App\Http\Controllers\AttendanceOperationsController::class, 'storeFollowUp']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/attendance')->group(function () {
+    Route::get('/digital-id', [\App\Http\Controllers\AttendanceOperationsController::class, 'digitalId']);
+    Route::post('/digital-id/rotate', [\App\Http\Controllers\AttendanceOperationsController::class, 'rotateDigitalId']);
+    Route::get('/history', [\App\Http\Controllers\AttendanceOperationsController::class, 'memberAttendance']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/prayer-ministry')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\PrayerMinistryController::class, 'dashboard']);
+    Route::get('/categories', [\App\Http\Controllers\PrayerMinistryController::class, 'categories']);
+    Route::post('/categories', [\App\Http\Controllers\PrayerMinistryController::class, 'storeCategory']);
+    Route::get('/settings', [\App\Http\Controllers\PrayerMinistryController::class, 'settings']);
+    Route::patch('/settings', [\App\Http\Controllers\PrayerMinistryController::class, 'updateSettings']);
+    Route::post('/requests/{prayerRequest}/review', [\App\Http\Controllers\PrayerMinistryController::class, 'reviewRequest']);
+    Route::post('/requests/{prayerRequest}/publish-summary', [\App\Http\Controllers\PrayerMinistryController::class, 'publishSummary']);
+    Route::post('/requests/{prayerRequest}/withdraw-summary', [\App\Http\Controllers\PrayerMinistryController::class, 'withdrawSummary']);
+    Route::post('/requests/{prayerRequest}/confidential-notes', [\App\Http\Controllers\PrayerMinistryController::class, 'confidentialNote']);
+    Route::get('/chains', [\App\Http\Controllers\PrayerMinistryController::class, 'chains']);
+    Route::post('/chains', [\App\Http\Controllers\PrayerMinistryController::class, 'storeChain']);
+    Route::post('/chains/{chain}/generate-slots', [\App\Http\Controllers\PrayerMinistryController::class, 'generateSlots']);
+    Route::get('/meetings', [\App\Http\Controllers\PrayerMinistryController::class, 'meetings']);
+    Route::post('/meetings', [\App\Http\Controllers\PrayerMinistryController::class, 'storeMeeting']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/prayer-ministry')->group(function () {
+    Route::patch('/requests/{prayerRequest}/privacy', [\App\Http\Controllers\PrayerMinistryController::class, 'updateOwnRequest']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/prayer-team')->group(function () {
+    Route::post('/chain-slots/{slot}/confirm', [\App\Http\Controllers\PrayerMinistryController::class, 'confirmSlot']);
+});
 Route::prefix('v1/public/library')->middleware('throttle:30,1')->group(function () {
     Route::get('/catalog', [\App\Http\Controllers\LibraryManagementController::class, 'publicCatalog']);
 });
