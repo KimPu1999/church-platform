@@ -1,0 +1,1 @@
+import AnnouncementPlaceholder from '@/components/announcement-placeholder'; export default function Page(){return <AnnouncementPlaceholder title="Announcement preview" description="Preview authorized public, member, and fellowship contexts without creating an unauthenticated draft URL."/>}

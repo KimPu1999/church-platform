@@ -1,0 +1,1 @@
+import FellowshipPlaceholder from '@/components/fellowship-placeholder'; export default function Page(){return <FellowshipPlaceholder title="Fellowship roles" description="Configure ministry positions separately from application permissions to prevent privilege escalation."/>}

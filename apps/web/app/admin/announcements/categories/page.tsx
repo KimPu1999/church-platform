@@ -1,0 +1,1 @@
+import AnnouncementPlaceholder from '@/components/announcement-placeholder'; export default function Page(){return <AnnouncementPlaceholder title="Announcement categories" description="Configure categories while preserving links from existing announcements."/>}

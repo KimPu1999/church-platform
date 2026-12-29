@@ -1,0 +1,1 @@
+import AttendancePlaceholder from '@/components/attendance-placeholder'; export default function Page(){return <AttendancePlaceholder title="Attendance reports" description="Generate authorized daily, monthly, annual, fellowship and coverage summaries from actual session records."/>}

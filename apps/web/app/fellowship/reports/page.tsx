@@ -1,0 +1,1 @@
+import FellowshipPlaceholder from '@/components/fellowship-placeholder'; export default function Page(){return <FellowshipPlaceholder title="Reports" description="Prepare and submit fellowship reports for church administration review."/>}

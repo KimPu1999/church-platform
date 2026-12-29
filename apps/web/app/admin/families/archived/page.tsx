@@ -1,0 +1,4 @@
+import Link from 'next/link';
+import { Archive, ArrowLeft } from 'lucide-react';
+import { Card } from '@/components/ui';
+export default function ArchivedFamiliesPage() { return <main className="min-h-screen bg-[#f5f6f8] px-5 py-8 dark:bg-slate-950"><div className="mx-auto max-w-4xl"><Link href="/admin/families" className="text-sm font-semibold text-slate-500"><ArrowLeft className="mr-2 inline h-4 w-4" />Back to families</Link><Card className="mt-7 py-14 text-center"><Archive className="mx-auto h-10 w-10 text-gold" /><h1 className="mt-5 font-serif text-3xl font-bold text-navy dark:text-white">Archived families</h1><p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-slate-500">Archived households remain available for historical reporting and can be restored by an authorized administrator.</p></Card></div></main>; }

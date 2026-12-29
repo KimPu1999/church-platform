@@ -1,0 +1,1 @@
+import FellowshipPlaceholder from '@/components/fellowship-placeholder'; export default function Page(){return <FellowshipPlaceholder title="Fellowship gallery" description="Gallery integration is reserved for approved public albums and consent-aware publication workflows."/>}

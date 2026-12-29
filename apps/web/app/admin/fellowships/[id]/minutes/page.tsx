@@ -1,0 +1,1 @@
+import FellowshipPlaceholder from '@/components/fellowship-placeholder'; export default function Page(){return <FellowshipPlaceholder title="Meeting minutes" description="Draft, submit and approve meeting minutes while preserving controlled versions."/>}

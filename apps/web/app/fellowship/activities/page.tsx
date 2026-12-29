@@ -1,0 +1,1 @@
+import FellowshipPlaceholder from '@/components/fellowship-placeholder'; export default function Page(){return <FellowshipPlaceholder title="Activities" description="Prepare fellowship activity drafts within your assigned scope."/>}

@@ -1,0 +1,1 @@
+import AttendancePlaceholder from '@/components/attendance-placeholder'; export default function Page(){return <AttendancePlaceholder title="Edit attendance session" description="Edit draft or scheduled session settings with server-side status validation."/>}

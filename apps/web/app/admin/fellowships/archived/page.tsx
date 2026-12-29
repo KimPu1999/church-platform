@@ -1,0 +1,1 @@
+import FellowshipPlaceholder from '@/components/fellowship-placeholder'; export default function Page(){return <FellowshipPlaceholder title="Archived fellowships" description="Archived organizations retain their memberships, leadership terms, meetings, reports and documents."/>}

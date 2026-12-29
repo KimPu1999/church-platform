@@ -1,0 +1,1 @@
+import AnnouncementPlaceholder from '@/components/announcement-placeholder'; export default function Page(){return <AnnouncementPlaceholder title="Publishing calendar" description="Review scheduled publication, featured, and expiration dates."/>}

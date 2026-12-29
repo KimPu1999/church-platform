@@ -1,0 +1,1 @@
+import AnnouncementPlaceholder from '@/components/announcement-placeholder'; export default function Page(){return <AnnouncementPlaceholder title="Announcement settings" description="Configure approval, audience, notification, attachment, and retention defaults."/>}

@@ -1,0 +1,4 @@
+import Link from 'next/link';
+import { ArrowLeft, MoveRight } from 'lucide-react';
+import { Card } from '@/components/ui';
+export default function FamilyTransfersPage() { return <main className="min-h-screen bg-[#f5f6f8] px-5 py-8 dark:bg-slate-950"><div className="mx-auto max-w-4xl"><Link href="/admin/families" className="text-sm font-semibold text-slate-500"><ArrowLeft className="mr-2 inline h-4 w-4" />Back to families</Link><Card className="mt-7 py-14 text-center"><MoveRight className="mx-auto h-10 w-10 text-gold" /><h1 className="mt-5 font-serif text-3xl font-bold text-navy dark:text-white">Family transfers</h1><p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-slate-500">Transfer review and approval will preserve source household history and create a new effective-dated membership record.</p></Card></div></main>; }

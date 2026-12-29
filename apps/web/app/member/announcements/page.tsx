@@ -1,0 +1,1 @@
+import AnnouncementPlaceholder from '@/components/announcement-placeholder'; export default function Page(){return <AnnouncementPlaceholder title="Member announcements" description="Read eligible church and fellowship notices from your authenticated member portal."/>}

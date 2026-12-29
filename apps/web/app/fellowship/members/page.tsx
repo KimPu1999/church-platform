@@ -1,0 +1,1 @@
+import FellowshipPlaceholder from '@/components/fellowship-placeholder'; export default function Page(){return <FellowshipPlaceholder title="Assigned members" description="Manage authorized membership changes within your assigned fellowship scope."/>}

@@ -1,0 +1,1 @@
+import FellowshipPlaceholder from '@/components/fellowship-placeholder'; export default function Page(){return <FellowshipPlaceholder title="Budget foundation" description="Finance-permissioned budget plans and entries are prepared for authorized church finance workflows."/>}

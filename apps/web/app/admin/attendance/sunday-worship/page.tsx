@@ -1,0 +1,1 @@
+import AttendancePlaceholder from '@/components/attendance-placeholder'; export default function Page(){return <AttendancePlaceholder title="Sunday worship attendance" description="Manage multiple worship services per Sunday while keeping unique-attendee and attendance-occurrence calculations separate."/>}

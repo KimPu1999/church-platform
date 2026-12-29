@@ -1,0 +1,1 @@
+import AnnouncementPlaceholder from '@/components/announcement-placeholder'; export default function Page(){return <AnnouncementPlaceholder title="Announcement profile" description="View authorized announcement content, audience, publication state, attachments and actions."/>}

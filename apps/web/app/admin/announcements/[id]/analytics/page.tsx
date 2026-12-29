@@ -1,0 +1,1 @@
+import AnnouncementPlaceholder from '@/components/announcement-placeholder'; export default function Page(){return <AnnouncementPlaceholder title="Announcement analytics" description="View aggregate views, authenticated readers and daily activity without exposing individual reading behavior."/>}

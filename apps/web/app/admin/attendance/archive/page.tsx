@@ -1,0 +1,1 @@
+import AttendancePlaceholder from '@/components/attendance-placeholder'; export default function Page(){return <AttendancePlaceholder title="Attendance archive" description="Review closed and cancelled sessions while preserving historical attendance records."/>}

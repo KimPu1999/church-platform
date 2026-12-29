@@ -1,0 +1,1 @@
+import AttendancePlaceholder from '@/components/attendance-placeholder'; export default function Page(){return <AttendancePlaceholder title="Review attendance" description="Review roster coverage, unrecorded members, visitors and correction requests before closing."/>}

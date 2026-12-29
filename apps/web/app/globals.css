@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+:root.dark { color-scheme: dark; }
+* { border-color: #e7e1d5; }
+html { scroll-behavior: smooth; }
+body { @apply bg-ivory text-ink antialiased; }
+.dark body { @apply bg-slate-950 text-slate-100; }

@@ -1,0 +1,1 @@
+import AnnouncementPlaceholder from '@/components/announcement-placeholder'; export default function Page(){return <AnnouncementPlaceholder title="Create fellowship announcement" description="Create a draft for an active assigned fellowship and submit it for review."/>}

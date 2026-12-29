@@ -1,0 +1,1 @@
+import FellowshipPlaceholder from '@/components/fellowship-placeholder'; export default function Page(){return <FellowshipPlaceholder title="My fellowships" description="View only fellowships for which your active leadership assignment has been resolved by the backend."/>}

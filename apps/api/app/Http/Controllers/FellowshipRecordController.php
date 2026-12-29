@@ -1,0 +1,5 @@
+<?php
+namespace App\Http\Controllers;
+use App\Models\FellowshipRecord;
+use Illuminate\Http\Request;
+class FellowshipRecordController extends Controller { public function index(Request $request) { return FellowshipRecord::when($request->year, fn($q,$year) => $q->where('year',$year))->orderByDesc('year')->paginate(20); } public function store(Request $request) { $data = $request->validate(['fellowship_id'=>'required|exists:fellowships,id','year'=>'required|integer|min:1900|max:2200','member_count'=>'required|integer|min:0','leader_name'=>'nullable|string|max:150','notes'=>'nullable|string']); return response()->json(FellowshipRecord::create($data), 201); } public function update(Request $request, FellowshipRecord $fellowshipRecord) { $fellowshipRecord->update($request->validate(['member_count'=>'sometimes|integer|min:0','leader_name'=>'nullable|string|max:150','notes'=>'nullable|string'])); return $fellowshipRecord->fresh(); } public function destroy(FellowshipRecord $fellowshipRecord) { $fellowshipRecord->delete(); return response()->noContent(); } }

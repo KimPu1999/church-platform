@@ -1,0 +1,8 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { AuthGuard } from '@/components/auth';
+import { apiFetch } from '@/lib/api';
+import { Card } from '@/components/ui';
+type Session = { id: number; device_name?: string; ip_address?: string; last_activity_at?: string };
+export default function SessionsPage() { return <AuthGuard><Sessions /></AuthGuard>; }
+function Sessions() { const [sessions, setSessions] = useState<Session[]>([]); useEffect(() => { void apiFetch<{ data: Session[] }>('/v1/account/sessions').then(result => setSessions(result.data)); }, []); async function revoke(id: number) { await apiFetch(`/v1/account/sessions/${id}`, { method: 'DELETE' }); setSessions(current => current.filter(item => item.id !== id)); } return <main className="min-h-screen bg-[#f5f6f8] px-5 py-10 dark:bg-slate-950"><div className="mx-auto max-w-3xl"><Card><p className="text-xs font-bold uppercase tracking-[.22em] text-gold">Account security</p><h1 className="mt-2 font-serif text-3xl font-bold text-navy dark:text-white">Active sessions</h1><div className="mt-7 divide-y divide-slate-100 dark:divide-slate-800">{sessions.length ? sessions.map(session => <div key={session.id} className="flex items-center justify-between py-4"><div><p className="font-semibold text-navy dark:text-white">{session.device_name ?? 'Browser session'}</p><p className="mt-1 text-xs text-slate-500">{session.ip_address ?? 'Unknown network'} · {session.last_activity_at ?? 'Recently active'}</p></div><button onClick={() => revoke(session.id)} className="text-sm font-bold text-red-600">Revoke</button></div>) : <p className="py-8 text-sm text-slate-500">No separately tracked sessions yet.</p>}</div></Card></div></main>; }

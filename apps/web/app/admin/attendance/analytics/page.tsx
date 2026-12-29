@@ -1,0 +1,1 @@
+import AttendancePlaceholder from '@/components/attendance-placeholder'; export default function Page(){return <AttendancePlaceholder title="Attendance analytics" description="View occurrence, unique-attendee, session and recording-coverage analytics without treating missing records as absences."/>}

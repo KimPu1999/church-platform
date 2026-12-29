@@ -1,0 +1,3 @@
+import Link from 'next/link';
+import { PublicShell } from '@/components/site';
+export default function VerifyEmailResult() { return <PublicShell><main className="grid min-h-[60vh] place-items-center px-5 py-16 text-center"><div><p className="text-xs font-bold uppercase tracking-[.25em] text-gold">Email verification</p><h1 className="mt-4 font-serif text-4xl font-bold text-navy dark:text-white">Your email is verified.</h1><p className="mt-4 text-slate-500">Your account will be available once the church team completes approval.</p><Link href="/login" className="mt-7 inline-block rounded-xl bg-navy px-5 py-3 text-sm font-bold text-white">Continue to login</Link></div></main></PublicShell>; }

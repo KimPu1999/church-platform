@@ -1,0 +1,1 @@
+import AttendancePlaceholder from '@/components/attendance-placeholder'; export default function Page(){return <AttendancePlaceholder title="Fellowship attendance session" description="Record authorized fellowship attendance without cross-fellowship access."/>}

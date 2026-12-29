@@ -1,0 +1,1 @@
+import AttendancePlaceholder from '@/components/attendance-placeholder'; export default function Page(){return <AttendancePlaceholder title="Fellowship attendance" description="Review fellowship attendance with year-scoped historical membership rosters and leader scope controls."/>}

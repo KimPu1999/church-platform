@@ -1,0 +1,1 @@
+import AttendancePlaceholder from '@/components/attendance-placeholder'; export default function Page(){return <AttendancePlaceholder title="Attendance history" description="Browse authorized attendance record revisions and session status history."/>}

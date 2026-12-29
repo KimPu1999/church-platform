@@ -1,0 +1,1 @@
+import AttendancePlaceholder from '@/components/attendance-placeholder'; export default function Page(){return <AttendancePlaceholder title="Attendance corrections" description="Submit and review corrections separately from finalized attendance records, with audit history preserved."/>}

@@ -1,0 +1,6 @@
+'use client';
+import { useState } from 'react';
+import { apiFetch } from '@/lib/api';
+import { AuthCard, Field } from '@/components/auth';
+import { PublicShell } from '@/components/site';
+export default function ForgotPasswordPage() { const [sent, setSent] = useState(false); const [busy, setBusy] = useState(false); async function submit(event: React.FormEvent<HTMLFormElement>) { event.preventDefault(); setBusy(true); const email = new FormData(event.currentTarget).get('email'); await apiFetch('/v1/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }).catch(() => undefined); setBusy(false); setSent(true); } return <PublicShell><AuthCard title="Forgot your password?" description="Enter your email and we will send a reset link if an account exists.">{sent ? <div className="py-8 text-center text-sm leading-7 text-slate-500">If that email is registered, a reset link has been sent. Please check your inbox.</div> : <form onSubmit={submit} className="mt-8 space-y-5"><Field label="Email address" name="email" type="email" required autoComplete="email" /><button disabled={busy} className="w-full rounded-xl bg-navy px-4 py-3 text-sm font-bold text-white disabled:opacity-60">{busy ? 'Sending…' : 'Send reset link'}</button></form>}</AuthCard></PublicShell>; }

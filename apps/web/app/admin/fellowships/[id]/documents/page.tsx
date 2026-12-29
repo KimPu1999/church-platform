@@ -1,0 +1,1 @@
+import FellowshipPlaceholder from '@/components/fellowship-placeholder'; export default function Page(){return <FellowshipPlaceholder title="Fellowship documents" description="Private document metadata and authorization boundaries are ready for secure storage and download handlers."/>}

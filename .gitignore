@@ -1,0 +1,10 @@
+node_modules/
+.next/
+dist/
+vendor/
+.env
+.env.*
+!.env.example
+storage/*.key
+coverage/
+.DS_Store

@@ -1,0 +1,1 @@
+import FellowshipPlaceholder from '@/components/fellowship-placeholder'; export default function Page(){return <FellowshipPlaceholder title="Fellowship transfers" description="Transfers use an approval state and idempotent completion transaction to preserve source membership history."/>}

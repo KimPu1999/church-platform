@@ -1,0 +1,1 @@
+import FellowshipPlaceholder from '@/components/fellowship-placeholder'; export default function Page(){return <FellowshipPlaceholder title="Edit fellowship" description="The update API is protected and ready; this surface will receive the full editing form in the next UI pass."/>}

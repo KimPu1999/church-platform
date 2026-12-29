@@ -1,0 +1,1 @@
+import { AnnouncementDashboard } from '@/components/announcement-management'; export const metadata={title:'Announcements | Church Administration'}; export default function Page(){return <AnnouncementDashboard/>}

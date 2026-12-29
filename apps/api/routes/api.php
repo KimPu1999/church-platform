@@ -1,0 +1,329 @@
+<?php
+
+use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\MemberController;
+use App\Http\Controllers\FellowshipRecordController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Middleware\AuditActivity;
+use App\Http\Middleware\PermissionMiddleware;
+
+Route::get('/health', fn () => response()->json(['status' => 'ok', 'service' => 'church-api']));
+Route::prefix('v1/auth')->middleware(['web', 'throttle:10,1'])->group(function () {
+    Route::post('/register', [\App\Http\Controllers\AuthController::class, 'register']);
+    Route::post('/login', [\App\Http\Controllers\AuthController::class, 'login']);
+    Route::post('/forgot-password', [\App\Http\Controllers\AuthController::class, 'forgotPassword']);
+    Route::post('/reset-password', [\App\Http\Controllers\AuthController::class, 'resetPassword']);
+    Route::get('/email/verify/{id}/{hash}', [\App\Http\Controllers\VerificationController::class, 'verify'])->middleware('signed')->name('verification.verify');
+});
+Route::post('/v1/admin/members/import/validate', [\App\Http\Controllers\MemberManagementController::class, 'importValidate'])->middleware(['web', 'auth:sanctum', AuditActivity::class]);
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/families')->group(function () { Route::get('/statistics', [\App\Http\Controllers\FamilyManagementController::class, 'statistics']); Route::get('/duplicates', [\App\Http\Controllers\FamilyManagementController::class, 'duplicates']); Route::get('/export', [\App\Http\Controllers\FamilyManagementController::class, 'export']); Route::post('/', [\App\Http\Controllers\FamilyManagementController::class, 'store']); Route::get('/', [\App\Http\Controllers\FamilyManagementController::class, 'index']); Route::get('/{family}', [\App\Http\Controllers\FamilyManagementController::class, 'show']); Route::patch('/{family}', [\App\Http\Controllers\FamilyManagementController::class, 'update']); Route::post('/{family}/archive', [\App\Http\Controllers\FamilyManagementController::class, 'archive']); Route::post('/{family}/restore', [\App\Http\Controllers\FamilyManagementController::class, 'restore']); Route::get('/{family}/members', [\App\Http\Controllers\FamilyManagementController::class, 'members']); Route::post('/{family}/members', [\App\Http\Controllers\FamilyManagementController::class, 'addMember']); Route::post('/{family}/members/{memberId}/end', [\App\Http\Controllers\FamilyManagementController::class, 'endMember']); Route::get('/{family}/head', [\App\Http\Controllers\FamilyManagementController::class, 'head']); Route::post('/{family}/head', [\App\Http\Controllers\FamilyManagementController::class, 'setHead']); Route::get('/{family}/relationships', [\App\Http\Controllers\FamilyManagementController::class, 'relationships']); Route::post('/{family}/relationships', [\App\Http\Controllers\FamilyManagementController::class, 'addRelationship']); Route::get('/{family}/guardians', [\App\Http\Controllers\FamilyManagementController::class, 'guardians']); Route::post('/{family}/guardians', [\App\Http\Controllers\FamilyManagementController::class, 'addGuardian']); Route::get('/{family}/history', [\App\Http\Controllers\FamilyManagementController::class, 'historyTimeline']); });
+
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin')->group(function () {
+    Route::get('/fellowship-categories', [\App\Http\Controllers\FellowshipManagementController::class, 'categories']);
+    Route::post('/fellowship-categories', [\App\Http\Controllers\FellowshipManagementController::class, 'createCategory']);
+    Route::patch('/fellowship-categories/{fellowshipCategory}', [\App\Http\Controllers\FellowshipManagementController::class, 'updateCategory']);
+    Route::get('/fellowship-years', [\App\Http\Controllers\FellowshipManagementController::class, 'years']);
+    Route::post('/fellowship-years', [\App\Http\Controllers\FellowshipManagementController::class, 'createYear']);
+    Route::post('/fellowship-years/{year}/close', [\App\Http\Controllers\FellowshipManagementController::class, 'closeYear']);
+    Route::get('/fellowships/statistics', [\App\Http\Controllers\FellowshipManagementController::class, 'statistics']);
+    Route::get('/fellowships', [\App\Http\Controllers\FellowshipManagementController::class, 'index']);
+    Route::post('/fellowships', [\App\Http\Controllers\FellowshipManagementController::class, 'store']);
+    Route::get('/fellowships/{fellowship}', [\App\Http\Controllers\FellowshipManagementController::class, 'show']);
+    Route::patch('/fellowships/{fellowship}', [\App\Http\Controllers\FellowshipManagementController::class, 'update']);
+    Route::post('/fellowships/{fellowship}/archive', [\App\Http\Controllers\FellowshipManagementController::class, 'archive']);
+    Route::post('/fellowships/{fellowship}/restore', [\App\Http\Controllers\FellowshipManagementController::class, 'restore']);
+    Route::get('/fellowships/{fellowship}/members', [\App\Http\Controllers\FellowshipManagementController::class, 'members']);
+    Route::post('/fellowships/{fellowship}/members', [\App\Http\Controllers\FellowshipManagementController::class, 'addMember']);
+    Route::patch('/fellowships/{fellowship}/members/{memberId}', [\App\Http\Controllers\FellowshipManagementController::class, 'updateMember']);
+    Route::post('/fellowships/{fellowship}/members/{memberId}/end', [\App\Http\Controllers\FellowshipManagementController::class, 'endMember']);
+    Route::get('/fellowships/{fellowship}/leaders', [\App\Http\Controllers\FellowshipManagementController::class, 'leaders']);
+    Route::post('/fellowships/{fellowship}/leaders', [\App\Http\Controllers\FellowshipManagementController::class, 'addLeader']);
+    Route::post('/fellowships/{fellowship}/leaders/{assignmentId}/end', [\App\Http\Controllers\FellowshipManagementController::class, 'endLeader']);
+    Route::get('/fellowships/{fellowship}/schedules', [\App\Http\Controllers\FellowshipManagementController::class, 'schedules']);
+    Route::post('/fellowships/{fellowship}/schedules', [\App\Http\Controllers\FellowshipManagementController::class, 'createSchedule']);
+    Route::get('/fellowships/{fellowship}/meetings', [\App\Http\Controllers\FellowshipManagementController::class, 'meetings']);
+    Route::post('/fellowships/{fellowship}/meetings', [\App\Http\Controllers\FellowshipManagementController::class, 'createMeeting']);
+    Route::get('/fellowships/{fellowship}/activities', [\App\Http\Controllers\FellowshipManagementController::class, 'activities']);
+    Route::post('/fellowships/{fellowship}/activities', [\App\Http\Controllers\FellowshipManagementController::class, 'createActivity']);
+    Route::get('/fellowships/{fellowship}/reports', [\App\Http\Controllers\FellowshipManagementController::class, 'reports']);
+    Route::post('/fellowships/{fellowship}/reports', [\App\Http\Controllers\FellowshipManagementController::class, 'createReport']);
+    Route::get('/fellowships/{fellowship}/history', [\App\Http\Controllers\FellowshipManagementController::class, 'historyTimeline']);
+    Route::get('/fellowship-transfers', [\App\Http\Controllers\FellowshipManagementController::class, 'transfers']);
+    Route::post('/fellowship-transfers', [\App\Http\Controllers\FellowshipManagementController::class, 'createTransfer']);
+    Route::post('/fellowship-transfers/{transfer}/complete', [\App\Http\Controllers\FellowshipManagementController::class, 'completeTransfer']);
+    Route::post('/fellowship-reports/{report}/submit', [\App\Http\Controllers\FellowshipManagementController::class, 'submitReport']);
+    Route::post('/fellowship-reports/{report}/approve', [\App\Http\Controllers\FellowshipManagementController::class, 'approveReport']);
+    Route::post('/fellowship-reports/{report}/request-revision', [\App\Http\Controllers\FellowshipManagementController::class, 'reviseReport']);
+});
+
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/fellowship')->group(function () {
+    Route::get('/my-fellowships', [\App\Http\Controllers\FellowshipManagementController::class, 'portalFellowships']);
+    Route::get('/dashboard', [\App\Http\Controllers\FellowshipManagementController::class, 'portalDashboard']);
+});
+
+// Phase 13 sermon, teaching, and confidential prayer APIs.
+Route::prefix('v1/public')->middleware('throttle:20,1')->group(function () {
+    Route::get('/sermons', [\App\Http\Controllers\SermonManagementController::class, 'publicSermons']);
+    Route::get('/sermons/{slug}', [\App\Http\Controllers\SermonManagementController::class, 'publicSermon']);
+    Route::post('/prayer-requests', [\App\Http\Controllers\PrayerRequestManagementController::class, 'publicStore']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin')->group(function () {
+    Route::get('/sermons/statistics', [\App\Http\Controllers\SermonManagementController::class, 'statistics']);
+    Route::get('/sermons/categories', [\App\Http\Controllers\SermonManagementController::class, 'categories']);
+    Route::post('/sermons/categories', [\App\Http\Controllers\SermonManagementController::class, 'createCategory']);
+    Route::get('/sermons/speakers', [\App\Http\Controllers\SermonManagementController::class, 'speakers']);
+    Route::post('/sermons/speakers', [\App\Http\Controllers\SermonManagementController::class, 'createSpeaker']);
+    Route::get('/sermon-series', [\App\Http\Controllers\SermonManagementController::class, 'series']);
+    Route::post('/sermon-series', [\App\Http\Controllers\SermonManagementController::class, 'createSeries']);
+    Route::get('/sermons', [\App\Http\Controllers\SermonManagementController::class, 'index']);
+    Route::post('/sermons', [\App\Http\Controllers\SermonManagementController::class, 'store']);
+    Route::get('/sermons/{sermon}', [\App\Http\Controllers\SermonManagementController::class, 'show']);
+    Route::patch('/sermons/{sermon}', [\App\Http\Controllers\SermonManagementController::class, 'update']);
+    Route::post('/sermons/{sermon}/submit', [\App\Http\Controllers\SermonManagementController::class, 'submit']);
+    Route::post('/sermons/{sermon}/approve', [\App\Http\Controllers\SermonManagementController::class, 'approve']);
+    Route::post('/sermons/{sermon}/publish', [\App\Http\Controllers\SermonManagementController::class, 'publish']);
+    Route::post('/sermons/{sermon}/schedule', [\App\Http\Controllers\SermonManagementController::class, 'schedule']);
+    Route::post('/sermons/{sermon}/archive', [\App\Http\Controllers\SermonManagementController::class, 'archive']);
+    Route::post('/sermons/{sermon}/media', [\App\Http\Controllers\SermonManagementController::class, 'attachMedia']);
+    Route::get('/sermons/{sermon}/history', [\App\Http\Controllers\SermonManagementController::class, 'historyTimeline']);
+    Route::get('/sermons/{sermon}/analytics', [\App\Http\Controllers\SermonManagementController::class, 'analytics']);
+    Route::get('/prayer-requests/statistics', [\App\Http\Controllers\PrayerRequestManagementController::class, 'statistics']);
+    Route::get('/prayer-requests', [\App\Http\Controllers\PrayerRequestManagementController::class, 'index']);
+    Route::get('/prayer-requests/{prayerRequest}', [\App\Http\Controllers\PrayerRequestManagementController::class, 'show']);
+    Route::post('/prayer-requests/{prayerRequest}/assign', [\App\Http\Controllers\PrayerRequestManagementController::class, 'assign']);
+    Route::post('/prayer-requests/{prayerRequest}/status', [\App\Http\Controllers\PrayerRequestManagementController::class, 'updateStatus']);
+    Route::post('/prayer-requests/{prayerRequest}/follow-ups', [\App\Http\Controllers\PrayerRequestManagementController::class, 'createFollowUp']);
+    Route::get('/prayer-teams', [\App\Http\Controllers\PrayerRequestManagementController::class, 'teams']);
+    Route::post('/prayer-teams', [\App\Http\Controllers\PrayerRequestManagementController::class, 'createTeam']);
+    Route::post('/prayer-testimonies', [\App\Http\Controllers\PrayerRequestManagementController::class, 'testimony']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member')->group(function () {
+    Route::get('/sermons', [\App\Http\Controllers\SermonManagementController::class, 'memberSermons']);
+    Route::post('/sermons/{sermon}/bookmark', [\App\Http\Controllers\SermonManagementController::class, 'bookmark']);
+    Route::delete('/sermons/{sermon}/bookmark', [\App\Http\Controllers\SermonManagementController::class, 'removeBookmark']);
+    Route::get('/prayer-requests', [\App\Http\Controllers\PrayerRequestManagementController::class, 'memberIndex']);
+    Route::post('/prayer-requests', [\App\Http\Controllers\PrayerRequestManagementController::class, 'memberStore']);
+    Route::get('/prayer-requests/{prayerRequest}', [\App\Http\Controllers\PrayerRequestManagementController::class, 'memberShow']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/prayer-team')->group(function () {
+    Route::get('/assignments', [\App\Http\Controllers\PrayerRequestManagementController::class, 'assignments']);
+    Route::get('/assignments/{assignment}', [\App\Http\Controllers\PrayerRequestManagementController::class, 'show']);
+});
+
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/attendance')->group(function () {
+    Route::get('/overview', [\App\Http\Controllers\AttendanceManagementController::class, 'overview']);
+    Route::get('/statistics', [\App\Http\Controllers\AttendanceManagementController::class, 'statistics']);
+    Route::get('/analytics', [\App\Http\Controllers\AttendanceManagementController::class, 'analytics']);
+    Route::get('/types', [\App\Http\Controllers\AttendanceManagementController::class, 'types']);
+    Route::post('/types', [\App\Http\Controllers\AttendanceManagementController::class, 'createType']);
+    Route::patch('/types/{type}', [\App\Http\Controllers\AttendanceManagementController::class, 'updateType']);
+    Route::get('/sessions', [\App\Http\Controllers\AttendanceManagementController::class, 'index']);
+    Route::post('/sessions', [\App\Http\Controllers\AttendanceManagementController::class, 'store']);
+    Route::get('/sessions/{session}', [\App\Http\Controllers\AttendanceManagementController::class, 'show']);
+    Route::patch('/sessions/{session}', [\App\Http\Controllers\AttendanceManagementController::class, 'update']);
+    Route::post('/sessions/{session}/open', [\App\Http\Controllers\AttendanceManagementController::class, 'open']);
+    Route::post('/sessions/{session}/close', [\App\Http\Controllers\AttendanceManagementController::class, 'close']);
+    Route::post('/sessions/{session}/cancel', [\App\Http\Controllers\AttendanceManagementController::class, 'cancel']);
+    Route::get('/sessions/{session}/roster', [\App\Http\Controllers\AttendanceManagementController::class, 'roster']);
+    Route::post('/sessions/{session}/roster', [\App\Http\Controllers\AttendanceManagementController::class, 'addRoster']);
+    Route::get('/sessions/{session}/records', [\App\Http\Controllers\AttendanceManagementController::class, 'records']);
+    Route::post('/sessions/{session}/records', [\App\Http\Controllers\AttendanceManagementController::class, 'record']);
+    Route::post('/sessions/{session}/bulk-record', [\App\Http\Controllers\AttendanceManagementController::class, 'bulkRecord']);
+    Route::post('/sessions/{session}/visitors', [\App\Http\Controllers\AttendanceManagementController::class, 'addVisitor']);
+    Route::get('/sessions/{session}/history', [\App\Http\Controllers\AttendanceManagementController::class, 'sessionHistory']);
+    Route::post('/check-in/qr', [\App\Http\Controllers\AttendanceManagementController::class, 'qrCheckIn']);
+    Route::post('/check-in/manual', [\App\Http\Controllers\AttendanceManagementController::class, 'manualCheckIn']);
+    Route::get('/visitors', [\App\Http\Controllers\AttendanceManagementController::class, 'visitors']);
+    Route::get('/corrections', [\App\Http\Controllers\AttendanceManagementController::class, 'corrections']);
+    Route::post('/corrections', [\App\Http\Controllers\AttendanceManagementController::class, 'createCorrection']);
+    Route::post('/corrections/{correction}/approve', [\App\Http\Controllers\AttendanceManagementController::class, 'approveCorrection']);
+    Route::post('/corrections/{correction}/reject', [\App\Http\Controllers\AttendanceManagementController::class, 'rejectCorrection']);
+    Route::get('/reports', [\App\Http\Controllers\AttendanceManagementController::class, 'reports']);
+    Route::post('/reports', [\App\Http\Controllers\AttendanceManagementController::class, 'createReport']);
+    Route::get('/settings', [\App\Http\Controllers\AttendanceManagementController::class, 'settings']);
+    Route::patch('/settings', [\App\Http\Controllers\AttendanceManagementController::class, 'updateSettings']);
+});
+
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin')->group(function () {
+    Route::patch('/attendance/records/{record}', [\App\Http\Controllers\AttendanceManagementController::class, 'updateRecord']);
+    Route::get('/members/{member}/attendance', [\App\Http\Controllers\AttendanceManagementController::class, 'memberHistory']);
+});
+
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/fellowship/attendance')->group(function () {
+    Route::get('/sessions', [\App\Http\Controllers\AttendanceManagementController::class, 'index']);
+    Route::get('/sessions/{session}', [\App\Http\Controllers\AttendanceManagementController::class, 'show']);
+    Route::post('/sessions/{session}/records', [\App\Http\Controllers\AttendanceManagementController::class, 'record']);
+});
+
+Route::prefix('v1/public')->middleware('throttle:20,1')->group(function () {
+    Route::get('/church', [\App\Http\Controllers\PublicController::class, 'church']);
+    Route::get('/worship-schedules', [\App\Http\Controllers\PublicController::class, 'schedules']);
+    Route::get('/announcements', [\App\Http\Controllers\PublicController::class, 'announcements']);
+    Route::get('/announcements/{slug}', [\App\Http\Controllers\PublicController::class, 'announcement']);
+    Route::get('/news', [\App\Http\Controllers\PublicController::class, 'news']);
+    Route::get('/news/{slug}', [\App\Http\Controllers\PublicController::class, 'newsArticle']);
+    Route::get('/events', [\App\Http\Controllers\PublicController::class, 'events']);
+    Route::get('/events/{slug}', [\App\Http\Controllers\PublicController::class, 'event']);
+    Route::get('/fellowships', [\App\Http\Controllers\PublicController::class, 'fellowships']);
+    Route::get('/fellowships/{slug}', [\App\Http\Controllers\PublicController::class, 'fellowship']);
+    Route::get('/albums', [\App\Http\Controllers\PublicController::class, 'albums']);
+    Route::get('/albums/{slug}', [\App\Http\Controllers\PublicController::class, 'album']);
+    Route::get('/sermons', [\App\Http\Controllers\PublicController::class, 'sermons']);
+    Route::get('/sermons/{slug}', [\App\Http\Controllers\PublicController::class, 'sermon']);
+    Route::get('/leaders', [\App\Http\Controllers\PublicController::class, 'leaders']);
+    Route::post('/contact', [\App\Http\Controllers\PublicController::class, 'contact']);
+    Route::post('/prayer-requests', [\App\Http\Controllers\PublicController::class, 'prayerRequest']);
+});
+
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->group(function () {
+    Route::prefix('v1/auth')->group(function () { Route::get('/me', [\App\Http\Controllers\AuthController::class, 'me']); Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout']); Route::post('/change-password', [\App\Http\Controllers\AuthController::class, 'changePassword']); Route::post('/email/resend', [\App\Http\Controllers\AuthController::class, 'resendVerification']); Route::post('/mfa/enable', [\App\Http\Controllers\MfaController::class, 'enable']); Route::post('/mfa/confirm', [\App\Http\Controllers\MfaController::class, 'confirm']); Route::post('/mfa/challenge', [\App\Http\Controllers\MfaController::class, 'challenge']); Route::post('/mfa/disable', [\App\Http\Controllers\MfaController::class, 'disable']); });
+    Route::prefix('v1/account')->group(function () { Route::get('/profile', [\App\Http\Controllers\AccountController::class, 'profile']); Route::patch('/profile', [\App\Http\Controllers\AccountController::class, 'updateProfile']); Route::get('/sessions', [\App\Http\Controllers\AccountController::class, 'sessions']); Route::delete('/sessions/{id}', [\App\Http\Controllers\AccountController::class, 'revokeSession']); });
+    Route::prefix('v1/account/notifications')->group(function () { Route::get('/', [\App\Http\Controllers\NotificationController::class, 'index']); Route::patch('/{id}/read', [\App\Http\Controllers\NotificationController::class, 'read']); Route::patch('/read-all', [\App\Http\Controllers\NotificationController::class, 'readAll']); });
+    Route::prefix('v1/admin/dashboard')->middleware(\App\Http\Middleware\PermissionMiddleware::class . ':reports.view')->group(function () { Route::get('/overview', [\App\Http\Controllers\DashboardController::class, 'overview']); Route::get('/member-statistics', [\App\Http\Controllers\DashboardController::class, 'memberStatistics']); Route::get('/fellowship-statistics', [\App\Http\Controllers\DashboardController::class, 'fellowshipStatistics']); Route::get('/attendance', [\App\Http\Controllers\DashboardController::class, 'attendance']); Route::get('/annual-summary', [\App\Http\Controllers\DashboardController::class, 'annualSummary']); Route::get('/announcements', [\App\Http\Controllers\DashboardController::class, 'announcements']); Route::get('/upcoming-events', [\App\Http\Controllers\DashboardController::class, 'upcomingEvents']); Route::get('/recent-albums', [\App\Http\Controllers\DashboardController::class, 'recentAlbums']); Route::get('/recent-activities', [\App\Http\Controllers\DashboardController::class, 'recentActivities']); Route::get('/pending-tasks', [\App\Http\Controllers\DashboardController::class, 'pendingTasks']); Route::get('/report-summary', [\App\Http\Controllers\DashboardController::class, 'reportSummary']); });
+    Route::prefix('v1/admin/members')->group(function () { Route::get('/statistics', [\App\Http\Controllers\MemberManagementController::class, 'statistics']); Route::get('/duplicates', [\App\Http\Controllers\MemberManagementController::class, 'duplicates']); Route::get('/export', [\App\Http\Controllers\MemberManagementController::class, 'export']); Route::post('/', [\App\Http\Controllers\MemberManagementController::class, 'store']); Route::get('/', [\App\Http\Controllers\MemberManagementController::class, 'index']); Route::get('/{member}', [\App\Http\Controllers\MemberManagementController::class, 'show']); Route::patch('/{member}', [\App\Http\Controllers\MemberManagementController::class, 'update']); Route::post('/{member}/archive', [\App\Http\Controllers\MemberManagementController::class, 'archive']); Route::post('/{member}/restore', [\App\Http\Controllers\MemberManagementController::class, 'restore']); Route::get('/{member}/history', [\App\Http\Controllers\MemberManagementController::class, 'historyTimeline']); Route::post('/{member}/status', [\App\Http\Controllers\MemberManagementController::class, 'status']); Route::get('/{member}/fellowships', [\App\Http\Controllers\MemberManagementController::class, 'fellowships']); Route::post('/{member}/fellowships', [\App\Http\Controllers\MemberManagementController::class, 'assignFellowship']); Route::get('/{member}/baptism', [\App\Http\Controllers\MemberManagementController::class, 'baptism']); Route::post('/{member}/baptism', [\App\Http\Controllers\MemberManagementController::class, 'saveBaptism']); Route::get('/{member}/documents', [\App\Http\Controllers\MemberManagementController::class, 'documents']); Route::post('/{member}/documents', [\App\Http\Controllers\MemberManagementController::class, 'uploadDocument']); Route::get('/{member}/id-card', [\App\Http\Controllers\MemberManagementController::class, 'idCard']); });
+    Route::prefix('v1/admin')->middleware(PermissionMiddleware::class . ':users.view')->group(function () { Route::get('/users', [\App\Http\Controllers\AdminUserController::class, 'index']); Route::post('/users', [\App\Http\Controllers\AdminUserController::class, 'store']); Route::get('/users/{user}', [\App\Http\Controllers\AdminUserController::class, 'show']); Route::patch('/users/{user}', [\App\Http\Controllers\AdminUserController::class, 'update']); Route::post('/users/{user}/approve', [\App\Http\Controllers\AdminUserController::class, 'approve']); Route::post('/users/{user}/suspend', [\App\Http\Controllers\AdminUserController::class, 'suspend']); Route::post('/users/{user}/activate', [\App\Http\Controllers\AdminUserController::class, 'activate']); Route::get('/roles', [\App\Http\Controllers\AdminUserController::class, 'roles']); Route::get('/permissions', [\App\Http\Controllers\AdminUserController::class, 'permissions']); Route::get('/audit-logs', [\App\Http\Controllers\AdminUserController::class, 'auditLogs']); });
+    Route::apiResource('members', MemberController::class);
+    Route::apiResource('announcements', AnnouncementController::class);
+    Route::apiResource('fellowship-records', FellowshipRecordController::class)->except(['show']);
+    Route::apiResource('families', \App\Http\Controllers\FamilyController::class);
+});
+
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/announcements')->group(function () {
+    Route::get('/statistics', [\App\Http\Controllers\AnnouncementManagementController::class, 'statistics']);
+    Route::get('/analytics', [\App\Http\Controllers\AnnouncementManagementController::class, 'analytics']);
+    Route::get('/categories', [\App\Http\Controllers\AnnouncementManagementController::class, 'categories']);
+    Route::get('/types', [\App\Http\Controllers\AnnouncementManagementController::class, 'types']);
+    Route::get('/', [\App\Http\Controllers\AnnouncementManagementController::class, 'index']);
+    Route::post('/', [\App\Http\Controllers\AnnouncementManagementController::class, 'store']);
+    Route::get('/{announcement}', [\App\Http\Controllers\AnnouncementManagementController::class, 'show']);
+    Route::patch('/{announcement}', [\App\Http\Controllers\AnnouncementManagementController::class, 'update']);
+    Route::post('/{announcement}/duplicate', [\App\Http\Controllers\AnnouncementManagementController::class, 'duplicate']);
+    Route::post('/{announcement}/submit', [\App\Http\Controllers\AnnouncementManagementController::class, 'submit']);
+    Route::post('/{announcement}/approve', [\App\Http\Controllers\AnnouncementManagementController::class, 'approve']);
+    Route::post('/{announcement}/request-revision', [\App\Http\Controllers\AnnouncementManagementController::class, 'revision']);
+    Route::post('/{announcement}/publish', [\App\Http\Controllers\AnnouncementManagementController::class, 'publish']);
+    Route::post('/{announcement}/schedule', [\App\Http\Controllers\AnnouncementManagementController::class, 'schedule']);
+    Route::post('/{announcement}/unpublish', [\App\Http\Controllers\AnnouncementManagementController::class, 'unpublish']);
+    Route::post('/{announcement}/archive', [\App\Http\Controllers\AnnouncementManagementController::class, 'archive']);
+    Route::post('/{announcement}/restore', [\App\Http\Controllers\AnnouncementManagementController::class, 'restore']);
+    Route::get('/{announcement}/history', [\App\Http\Controllers\AnnouncementManagementController::class, 'history']);
+    Route::get('/{announcement}/analytics', [\App\Http\Controllers\AnnouncementManagementController::class, 'articleAnalytics']);
+    Route::post('/{announcement}/attachments', [\App\Http\Controllers\AnnouncementManagementController::class, 'attach']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/announcement-categories')->group(function () {
+    Route::post('/', [\App\Http\Controllers\AnnouncementManagementController::class, 'createCategory']);
+    Route::patch('/{category}', [\App\Http\Controllers\AnnouncementManagementController::class, 'updateCategory']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/announcements')->group(function () {
+    Route::get('/', [\App\Http\Controllers\AnnouncementManagementController::class, 'memberIndex']);
+    Route::post('/{announcement}/read', [\App\Http\Controllers\AnnouncementManagementController::class, 'markRead']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/fellowship/announcements')->group(function () {
+    Route::get('/', [\App\Http\Controllers\AnnouncementManagementController::class, 'index']);
+    Route::post('/', [\App\Http\Controllers\AnnouncementManagementController::class, 'store']);
+});
+
+// Phase 11 gallery API. Public responses expose approved metadata only; originals remain private.
+Route::prefix('v1/public/gallery')->middleware('throttle:30,1')->group(function () {
+    Route::get('/albums', [\App\Http\Controllers\GalleryManagementController::class, 'publicAlbums']);
+    Route::get('/albums/{slug}', [\App\Http\Controllers\GalleryManagementController::class, 'publicAlbum']);
+    Route::get('/featured', [\App\Http\Controllers\GalleryManagementController::class, 'featured']);
+    Route::get('/media/{media}', [\App\Http\Controllers\GalleryManagementController::class, 'publicMedia']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/gallery')->group(function () {
+    Route::get('/overview', [\App\Http\Controllers\GalleryManagementController::class, 'overview']);
+    Route::get('/statistics', [\App\Http\Controllers\GalleryManagementController::class, 'statistics']);
+    Route::get('/categories', [\App\Http\Controllers\GalleryManagementController::class, 'categories']);
+    Route::post('/categories', [\App\Http\Controllers\GalleryManagementController::class, 'createCategory']);
+    Route::patch('/categories/{category}', [\App\Http\Controllers\GalleryManagementController::class, 'updateCategory']);
+    Route::get('/media', [\App\Http\Controllers\GalleryManagementController::class, 'mediaLibrary']);
+    Route::get('/media/{media}/usage', [\App\Http\Controllers\GalleryManagementController::class, 'mediaUsage']);
+    Route::get('/media/{media}/download', [\App\Http\Controllers\GalleryManagementController::class, 'downloadMedia']);
+    Route::get('/storage', [\App\Http\Controllers\GalleryManagementController::class, 'storageSummary']);
+    Route::get('/consents', [\App\Http\Controllers\GalleryManagementController::class, 'consents']);
+    Route::post('/consents', [\App\Http\Controllers\GalleryManagementController::class, 'createConsent']);
+    Route::post('/consents/{consent}/withdraw', [\App\Http\Controllers\GalleryManagementController::class, 'withdrawConsent']);
+    Route::get('/photos/{photo}', [\App\Http\Controllers\GalleryManagementController::class, 'photo']);
+    Route::patch('/photos/{photo}', [\App\Http\Controllers\GalleryManagementController::class, 'updatePhoto']);
+    Route::post('/photos/{photo}/approve', [\App\Http\Controllers\GalleryManagementController::class, 'approvePhoto']);
+    Route::post('/photos/{photo}/archive', [\App\Http\Controllers\GalleryManagementController::class, 'archivePhoto']);
+    Route::post('/photos/{photo}/retry-processing', [\App\Http\Controllers\GalleryManagementController::class, 'retryProcessing']);
+    Route::get('/albums', [\App\Http\Controllers\GalleryManagementController::class, 'albums']);
+    Route::post('/albums', [\App\Http\Controllers\GalleryManagementController::class, 'storeAlbum']);
+    Route::get('/albums/{album}', [\App\Http\Controllers\GalleryManagementController::class, 'show']);
+    Route::patch('/albums/{album}', [\App\Http\Controllers\GalleryManagementController::class, 'updateAlbum']);
+    Route::get('/albums/{album}/photos', [\App\Http\Controllers\GalleryManagementController::class, 'photos']);
+    Route::post('/albums/{album}/photos', [\App\Http\Controllers\GalleryManagementController::class, 'uploadPhotos']);
+    Route::post('/albums/{album}/cover', [\App\Http\Controllers\GalleryManagementController::class, 'setCover']);
+    Route::get('/albums/{album}/history', [\App\Http\Controllers\GalleryManagementController::class, 'history']);
+    Route::get('/albums/{album}/analytics', [\App\Http\Controllers\GalleryManagementController::class, 'analytics']);
+    Route::post('/albums/{album}/submit', [\App\Http\Controllers\GalleryManagementController::class, 'submit']);
+    Route::post('/albums/{album}/approve', [\App\Http\Controllers\GalleryManagementController::class, 'approve']);
+    Route::post('/albums/{album}/publish', [\App\Http\Controllers\GalleryManagementController::class, 'publish']);
+    Route::post('/albums/{album}/unpublish', [\App\Http\Controllers\GalleryManagementController::class, 'unpublish']);
+    Route::post('/albums/{album}/archive', [\App\Http\Controllers\GalleryManagementController::class, 'archive']);
+    Route::post('/albums/{album}/restore', [\App\Http\Controllers\GalleryManagementController::class, 'restore']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/gallery')->group(function () {
+    Route::get('/albums', [\App\Http\Controllers\GalleryManagementController::class, 'memberAlbums']);
+    Route::get('/albums/{slug}', [\App\Http\Controllers\GalleryManagementController::class, 'publicAlbum']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/fellowship/gallery')->group(function () {
+    Route::get('/albums', [\App\Http\Controllers\GalleryManagementController::class, 'fellowshipAlbums']);
+    Route::post('/albums', [\App\Http\Controllers\GalleryManagementController::class, 'storeAlbum']);
+    Route::get('/albums/{slug}', [\App\Http\Controllers\GalleryManagementController::class, 'publicAlbum']);
+});
+
+// Phase 12 event, worship, venue, registration, and program APIs.
+Route::prefix('v1/public')->middleware('throttle:30,1')->group(function () {
+    Route::get('/events', [\App\Http\Controllers\EventManagementController::class, 'publicEvents']);
+    Route::get('/events/{slug}', [\App\Http\Controllers\EventManagementController::class, 'publicEvent']);
+    Route::get('/worship-services', [\App\Http\Controllers\EventManagementController::class, 'publicWorshipSchedules']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin')->group(function () {
+    Route::get('/events/overview', [\App\Http\Controllers\EventManagementController::class, 'overview']);
+    Route::get('/events/statistics', [\App\Http\Controllers\EventManagementController::class, 'statistics']);
+    Route::get('/events/calendar', [\App\Http\Controllers\EventManagementController::class, 'calendar']);
+    Route::get('/events/categories', [\App\Http\Controllers\EventManagementController::class, 'categories']);
+    Route::post('/events/categories', [\App\Http\Controllers\EventManagementController::class, 'createCategory']);
+    Route::patch('/events/categories/{category}', [\App\Http\Controllers\EventManagementController::class, 'updateCategory']);
+    Route::get('/event-categories', [\App\Http\Controllers\EventManagementController::class, 'categories']);
+    Route::post('/event-categories', [\App\Http\Controllers\EventManagementController::class, 'createCategory']);
+    Route::patch('/event-categories/{category}', [\App\Http\Controllers\EventManagementController::class, 'updateCategory']);
+    Route::get('/venues', [\App\Http\Controllers\EventManagementController::class, 'venues']);
+    Route::post('/venues', [\App\Http\Controllers\EventManagementController::class, 'createVenue']);
+    Route::patch('/venues/{venue}', [\App\Http\Controllers\EventManagementController::class, 'updateVenue']);
+    Route::get('/venue-bookings', [\App\Http\Controllers\EventManagementController::class, 'bookings']);
+    Route::post('/venue-bookings', [\App\Http\Controllers\EventManagementController::class, 'createBooking']);
+    Route::post('/venue-bookings/{booking}/approve', [\App\Http\Controllers\EventManagementController::class, 'approveBooking']);
+    Route::post('/venue-bookings/{booking}/cancel', [\App\Http\Controllers\EventManagementController::class, 'cancelBooking']);
+    Route::get('/worship-schedules', [\App\Http\Controllers\EventManagementController::class, 'worshipSchedules']);
+    Route::post('/worship-schedules', [\App\Http\Controllers\EventManagementController::class, 'createWorshipSchedule']);
+    Route::patch('/worship-schedules/{schedule}', [\App\Http\Controllers\EventManagementController::class, 'updateWorshipSchedule']);
+    Route::get('/events', [\App\Http\Controllers\EventManagementController::class, 'index']);
+    Route::post('/events', [\App\Http\Controllers\EventManagementController::class, 'store']);
+    Route::get('/events/{event}', [\App\Http\Controllers\EventManagementController::class, 'show']);
+    Route::patch('/events/{event}', [\App\Http\Controllers\EventManagementController::class, 'update']);
+    Route::post('/events/{event}/submit', [\App\Http\Controllers\EventManagementController::class, 'submit']);
+    Route::post('/events/{event}/approve', [\App\Http\Controllers\EventManagementController::class, 'approve']);
+    Route::post('/events/{event}/request-revision', [\App\Http\Controllers\EventManagementController::class, 'revision']);
+    Route::post('/events/{event}/publish', [\App\Http\Controllers\EventManagementController::class, 'publish']);
+    Route::post('/events/{event}/cancel', [\App\Http\Controllers\EventManagementController::class, 'cancel']);
+    Route::post('/events/{event}/complete', [\App\Http\Controllers\EventManagementController::class, 'complete']);
+    Route::post('/events/{event}/archive', [\App\Http\Controllers\EventManagementController::class, 'archive']);
+    Route::get('/events/{event}/program', [\App\Http\Controllers\EventManagementController::class, 'program']);
+    Route::post('/events/{event}/program', [\App\Http\Controllers\EventManagementController::class, 'addProgramItem']);
+    Route::get('/events/{event}/registrations', [\App\Http\Controllers\EventManagementController::class, 'registrations']);
+    Route::post('/events/{event}/registrations', [\App\Http\Controllers\EventManagementController::class, 'register']);
+    Route::post('/events/{event}/registrations/{registration}/confirm', [\App\Http\Controllers\EventManagementController::class, 'confirmRegistration']);
+    Route::get('/events/{event}/history', [\App\Http\Controllers\EventManagementController::class, 'historyTimeline']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member')->group(function () {
+    Route::get('/events', [\App\Http\Controllers\EventManagementController::class, 'memberEvents']);
+    Route::post('/events/{event}/register', [\App\Http\Controllers\EventManagementController::class, 'register']);
+    Route::get('/event-registrations', [\App\Http\Controllers\EventManagementController::class, 'myRegistrations']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/fellowship')->group(function () {
+    Route::get('/events', [\App\Http\Controllers\EventManagementController::class, 'fellowshipEvents']);
+    Route::post('/events', [\App\Http\Controllers\EventManagementController::class, 'store']);
+});

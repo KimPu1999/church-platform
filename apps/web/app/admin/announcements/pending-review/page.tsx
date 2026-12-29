@@ -1,0 +1,1 @@
+import AnnouncementPlaceholder from '@/components/announcement-placeholder'; export default function Page(){return <AnnouncementPlaceholder title="Pending review" description="Review submitted announcement revisions with separation-of-duties controls."/>}

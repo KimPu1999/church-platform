@@ -1,0 +1,6 @@
+import Link from 'next/link';
+import { albums } from '@/lib/site-data';
+import { Card } from '@/components/ui';
+import { PageBanner, PublicShell, SectionHeading } from '@/components/site';
+export const metadata = { title: 'Photo gallery', description: 'Approved public photos from Grace Community Church.' };
+export default function GalleryPage() { return <PublicShell><PageBanner eyebrow="Life together" title="A glimpse of our church family." description="Moments of worship, celebration, service, and shared life." /><main className="mx-auto max-w-7xl px-5 py-16 lg:px-8"><SectionHeading eyebrow="Public albums" title="Photo gallery" /><div className="grid gap-6 md:grid-cols-3">{albums.map(album => <Link href={`/gallery/${album.slug}`} key={album.slug}><Card className="group overflow-hidden p-0"><div className="relative"><img src={album.image} alt={album.title} loading="lazy" className="h-64 w-full object-cover transition duration-500 group-hover:scale-105" /><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-5 pt-16 text-white"><p className="text-xs font-bold uppercase tracking-wider text-gold">{album.year} · {album.count} photos</p><h2 className="mt-1 text-xl font-bold">{album.title}</h2></div></div></Card></Link>)}</div></main></PublicShell>; }

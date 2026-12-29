@@ -1,0 +1,1 @@
+'use client'; import { useParams } from 'next/navigation'; import { AttendanceRecordPage } from '@/components/attendance-management'; export default function Page(){const {id}=useParams<{id:string}>();return <AttendanceRecordPage id={id}/>}

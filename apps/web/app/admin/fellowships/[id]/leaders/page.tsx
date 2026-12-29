@@ -1,0 +1,1 @@
+import FellowshipPlaceholder from '@/components/fellowship-placeholder'; export default function Page(){return <FellowshipPlaceholder title="Fellowship leadership" description="Assign and end leadership terms with explicit member ownership and year-aware history."/>}

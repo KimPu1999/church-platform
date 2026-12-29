@@ -1,0 +1,4 @@
+import Link from 'next/link';
+import { ArrowLeft, Archive } from 'lucide-react';
+import { Card } from '@/components/ui';
+export default function ArchivedMembersPage() { return <main className="min-h-screen bg-[#f5f6f8] px-5 py-8 dark:bg-slate-950"><div className="mx-auto max-w-4xl"><Link href="/admin/members" className="text-sm font-semibold text-slate-500"><ArrowLeft className="mr-2 inline h-4 w-4" />Back to members</Link><h1 className="mt-5 font-serif text-3xl font-bold text-navy dark:text-white">Archived members</h1><Card className="mt-7"><Archive className="h-8 w-8 text-gold" /><p className="mt-4 text-sm leading-7 text-slate-500">Archived membership records remain preserved for historical reporting. The archive list endpoint will be connected when the Phase 05 reporting filters are expanded.</p></Card></div></main>; }

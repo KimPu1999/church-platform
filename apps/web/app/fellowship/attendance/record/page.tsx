@@ -1,0 +1,1 @@
+import AttendancePlaceholder from '@/components/attendance-placeholder'; export default function Page(){return <AttendancePlaceholder title="Record fellowship attendance" description="Use the protected session record workflow for assigned fellowship rosters."/>}

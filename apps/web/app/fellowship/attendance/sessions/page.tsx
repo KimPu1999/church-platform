@@ -1,0 +1,1 @@
+import AttendancePlaceholder from '@/components/attendance-placeholder'; export default function Page(){return <AttendancePlaceholder title="Assigned attendance sessions" description="Review sessions within active fellowship leadership assignments."/>}

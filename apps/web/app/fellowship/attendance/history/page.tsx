@@ -1,0 +1,1 @@
+import AttendancePlaceholder from '@/components/attendance-placeholder'; export default function Page(){return <AttendancePlaceholder title="Fellowship attendance history" description="View historical attendance records for assigned fellowship scope."/>}

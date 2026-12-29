@@ -1,0 +1,1 @@
+import { AttendanceDashboard } from '@/components/attendance-management'; export const metadata={title:'Attendance | Church Administration'}; export default function Page(){return <AttendanceDashboard/>}
