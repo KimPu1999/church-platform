@@ -310,6 +310,34 @@ Route::prefix('v1/public')->middleware('throttle:20,1')->group(function () {
     Route::post('/prayer-requests', [\App\Http\Controllers\PublicController::class, 'prayerRequest']);
 });
 
+// Admin-controlled public website CMS.
+Route::prefix('v1/public')->middleware('throttle:30,1')->group(function () {
+    Route::get('/website', [\App\Http\Controllers\WebsiteManagementController::class, 'publicWebsite']);
+    Route::get('/homepage', [\App\Http\Controllers\WebsiteManagementController::class, 'publicHomepage']);
+    Route::get('/navigation', [\App\Http\Controllers\WebsiteManagementController::class, 'publicNavigation']);
+    Route::get('/services', [\App\Http\Controllers\PublicController::class, 'schedules']);
+    Route::get('/pages/{slug}', [\App\Http\Controllers\WebsiteManagementController::class, 'publicPage']);
+    Route::get('/ministries', [\App\Http\Controllers\WebsiteManagementController::class, 'publicMinistries']);
+    Route::post('/visit-requests', [\App\Http\Controllers\WebsiteManagementController::class, 'storeVisitRequest']);
+});
+
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/website')->group(function () {
+    Route::get('/', [\App\Http\Controllers\WebsiteManagementController::class, 'dashboard'])->middleware(PermissionMiddleware::class . ':website.view');
+    Route::get('/homepage', [\App\Http\Controllers\WebsiteManagementController::class, 'homepage'])->middleware(PermissionMiddleware::class . ':website.view');
+    Route::patch('/homepage', [\App\Http\Controllers\WebsiteManagementController::class, 'updateHomepage'])->middleware(PermissionMiddleware::class . ':website.manage');
+    Route::post('/homepage/publish', [\App\Http\Controllers\WebsiteManagementController::class, 'publishHomepage'])->middleware(PermissionMiddleware::class . ':website.publish');
+    Route::get('/settings', [\App\Http\Controllers\WebsiteManagementController::class, 'settings'])->middleware(PermissionMiddleware::class . ':website.view');
+    Route::patch('/settings', [\App\Http\Controllers\WebsiteManagementController::class, 'updateSettings'])->middleware(PermissionMiddleware::class . ':website.manage');
+    Route::get('/navigation', [\App\Http\Controllers\WebsiteManagementController::class, 'navigation'])->middleware(PermissionMiddleware::class . ':website.view');
+    Route::post('/navigation', [\App\Http\Controllers\WebsiteManagementController::class, 'storeNavigation'])->middleware(PermissionMiddleware::class . ':website.manage');
+    Route::patch('/navigation/{id}', [\App\Http\Controllers\WebsiteManagementController::class, 'updateNavigation'])->middleware(PermissionMiddleware::class . ':website.manage');
+    Route::get('/pages', [\App\Http\Controllers\WebsiteManagementController::class, 'pages'])->middleware(PermissionMiddleware::class . ':website.view');
+    Route::post('/pages', [\App\Http\Controllers\WebsiteManagementController::class, 'storePage'])->middleware(PermissionMiddleware::class . ':website.manage');
+    Route::post('/pages/{id}/publish', [\App\Http\Controllers\WebsiteManagementController::class, 'publishPage'])->middleware(PermissionMiddleware::class . ':website.publish');
+    Route::get('/contact-messages', [\App\Http\Controllers\WebsiteManagementController::class, 'contactMessages'])->middleware(PermissionMiddleware::class . ':website.view');
+    Route::get('/visit-requests', [\App\Http\Controllers\WebsiteManagementController::class, 'visitRequests'])->middleware(PermissionMiddleware::class . ':website.view');
+});
+
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->group(function () {
     Route::prefix('v1/auth')->group(function () { Route::get('/me', [\App\Http\Controllers\AuthController::class, 'me']); Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout']); Route::post('/change-password', [\App\Http\Controllers\AuthController::class, 'changePassword']); Route::post('/email/resend', [\App\Http\Controllers\AuthController::class, 'resendVerification']); Route::post('/mfa/enable', [\App\Http\Controllers\MfaController::class, 'enable']); Route::post('/mfa/confirm', [\App\Http\Controllers\MfaController::class, 'confirm']); Route::post('/mfa/challenge', [\App\Http\Controllers\MfaController::class, 'challenge']); Route::post('/mfa/disable', [\App\Http\Controllers\MfaController::class, 'disable']); });
     Route::prefix('v1/account')->group(function () { Route::get('/profile', [\App\Http\Controllers\AccountController::class, 'profile']); Route::patch('/profile', [\App\Http\Controllers\AccountController::class, 'updateProfile']); Route::get('/sessions', [\App\Http\Controllers\AccountController::class, 'sessions']); Route::delete('/sessions/{id}', [\App\Http\Controllers\AccountController::class, 'revokeSession']); });

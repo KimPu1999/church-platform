@@ -3,12 +3,15 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { BarChart3, Bell, BookOpen, CalendarDays, Church, DollarSign, FileText, HeartHandshake, Image, LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, Users, X } from 'lucide-react';
+import { BarChart3, Bell, BookOpen, CalendarDays, Church, DollarSign, FileText, Globe2, HeartHandshake, Image, Inbox, LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, Users, Workflow, X } from 'lucide-react';
 import { AuthGuard, useAuth } from '@/components/auth';
 
 type NavItem = { label: string; href: string; icon: typeof LayoutDashboard };
 const navItems: NavItem[] = [
   { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+  { label: 'Website Management', href: '/admin/website', icon: Globe2 },
+  { label: 'Publishing Center', href: '/admin/publishing', icon: Workflow }, { label: 'Contact Inbox', href: '/admin/inbox', icon: Inbox },
+  { label: 'Visit Requests', href: '/admin/visits', icon: HeartHandshake }, { label: 'Service Schedule', href: '/admin/services', icon: CalendarDays },
   { label: 'Members', href: '/admin/members', icon: Users }, { label: 'Families', href: '/admin/families', icon: HeartHandshake },
   { label: 'Fellowships', href: '/admin/fellowships', icon: Church }, { label: 'Attendance', href: '/admin/attendance', icon: CalendarDays },
   { label: 'Announcements', href: '/admin/announcements', icon: Bell }, { label: 'Photo Gallery', href: '/admin/gallery', icon: Image },

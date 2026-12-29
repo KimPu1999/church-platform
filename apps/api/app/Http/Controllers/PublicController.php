@@ -25,6 +25,6 @@ class PublicController extends Controller
     public function sermons(Request $request) { return app(SermonManagementController::class)->publicSermons($request); }
     public function sermon(string $slug) { return app(SermonManagementController::class)->publicSermon($slug); }
     public function leaders() { return response()->json(['data' => DB::table('leaders')->where('is_public', true)->orderBy('sort_order')->get()]); }
-    public function contact(Request $request) { $data = $request->validate(['name' => 'required|string|max:120', 'email' => 'required|email:rfc|max:180', 'subject' => 'required|string|max:180', 'message' => 'required|string|max:5000']); DB::table('contact_messages')->insert([...$data, 'ip_address' => $request->ip(), 'created_at' => now(), 'updated_at' => now()]); return response()->json(['message' => 'Your message has been received.'], 201); }
+    public function contact(Request $request) { $data = $request->validate(['name' => 'required|string|max:120', 'email' => 'required|email:rfc|max:180', 'subject' => 'required|string|max:180', 'message' => 'required|string|max:5000', 'contact_consent' => 'accepted']); DB::table('contact_messages')->insert([...$data, 'status' => 'new', 'ip_address' => $request->ip(), 'created_at' => now(), 'updated_at' => now()]); return response()->json(['message' => 'Your message has been received.'], 201); }
     public function prayerRequest(Request $request) { return app(PrayerRequestManagementController::class)->publicStore($request); }
 }

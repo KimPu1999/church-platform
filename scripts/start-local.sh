@@ -72,4 +72,7 @@ curl -fsS "http://$api_host:$api_port/api/v1/health" >/dev/null || {
 
 echo "Starting Next.js at http://$web_host:$web_port"
 cd "$web_dir"
+# Next dev and next build share .next. Remove generated build artifacts so a
+# previous production build cannot leave stale vendor chunks or manifests.
+rm -rf "$web_dir/.next"
 npm run dev -- --hostname "$web_host" --port "$web_port"
