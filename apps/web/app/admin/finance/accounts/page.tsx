@@ -1,1 +1,1 @@
-import { FinancePlaceholder } from '@/components/finance-management'; export default function Page() { return <FinancePlaceholder title="Chart of accounts" />; }
+import { FinanceAccountsPage } from '@/components/finance-education-workspaces'; export default function Page() { return <FinanceAccountsPage />; }

@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
+        if (!Schema::hasTable('finance_settings')) Schema::create('finance_settings', function (Blueprint $t) {
+            $t->id(); $t->string('key')->unique(); $t->json('value')->nullable(); $t->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete(); $t->timestamps();
+        });
         if (!Schema::hasTable('finance_years')) Schema::create('finance_years', function (Blueprint $t) {
             $t->id(); $t->string('name'); $t->string('code')->unique(); $t->date('starts_on'); $t->date('ends_on');
             $t->string('status')->default('draft'); $t->foreignId('closed_by')->nullable()->constrained('users')->nullOnDelete(); $t->timestamp('closed_at')->nullable(); $t->text('closing_reason')->nullable(); $t->timestamps();

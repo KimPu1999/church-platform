@@ -480,10 +480,32 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::get('/overview', [\App\Http\Controllers\FinanceManagementController::class, 'overview']);
     Route::get('/statistics', [\App\Http\Controllers\FinanceManagementController::class, 'statistics']);
     Route::get('/reports', [\App\Http\Controllers\FinanceManagementController::class, 'reports']);
+    Route::get('/settings', [\App\Http\Controllers\FinanceManagementController::class, 'settings']);
+    Route::patch('/settings', [\App\Http\Controllers\FinanceManagementController::class, 'updateSettings']);
+    Route::post('/years', [\App\Http\Controllers\FinanceManagementController::class, 'storeYear']);
+    Route::post('/years/{year}/close', [\App\Http\Controllers\FinanceManagementController::class, 'closeYear']);
+    Route::post('/accounts', [\App\Http\Controllers\FinanceManagementController::class, 'storeAccount']);
+    Route::post('/funds', [\App\Http\Controllers\FinanceManagementController::class, 'storeFund']);
     Route::get('/{type}', [\App\Http\Controllers\FinanceManagementController::class, 'index']);
     Route::post('/{type}', [\App\Http\Controllers\FinanceManagementController::class, 'storeTransaction']);
     Route::post('/offerings/batches', [\App\Http\Controllers\FinanceManagementController::class, 'storeOffering']);
     Route::post('/{type}/{id}/{action}', [\App\Http\Controllers\FinanceManagementController::class, 'action']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/education')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\EducationManagementController::class, 'dashboard']);
+    Route::get('/departments', [\App\Http\Controllers\EducationManagementController::class, 'departments']);
+    Route::post('/departments', [\App\Http\Controllers\EducationManagementController::class, 'storeDepartment']);
+    Route::patch('/departments/{department}', [\App\Http\Controllers\EducationManagementController::class, 'updateDepartment']);
+    Route::get('/classes', [\App\Http\Controllers\EducationManagementController::class, 'classes']);
+    Route::post('/classes', [\App\Http\Controllers\EducationManagementController::class, 'storeClass']);
+    Route::get('/students', [\App\Http\Controllers\EducationManagementController::class, 'students']);
+    Route::post('/students', [\App\Http\Controllers\EducationManagementController::class, 'storeStudent']);
+    Route::get('/teachers', [\App\Http\Controllers\EducationManagementController::class, 'teachers']);
+    Route::post('/teachers', [\App\Http\Controllers\EducationManagementController::class, 'storeTeacher']);
+    Route::post('/enrollments', [\App\Http\Controllers\EducationManagementController::class, 'enroll']);
+    Route::get('/sessions', [\App\Http\Controllers\EducationManagementController::class, 'sessions']);
+    Route::post('/sessions', [\App\Http\Controllers\EducationManagementController::class, 'storeSession']);
+    Route::post('/sessions/{session}/attendance', [\App\Http\Controllers\EducationManagementController::class, 'recordAttendance']);
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/contributions')->group(function () {
     Route::get('/', [\App\Http\Controllers\FinanceManagementController::class, 'memberContributions']);

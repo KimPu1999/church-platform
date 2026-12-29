@@ -1,1 +1,1 @@
-import { FinancePlaceholder } from '@/components/finance-management'; export default function Page() { return <FinancePlaceholder title="Church funds" />; }
+import { FinanceAccountsPage } from '@/components/finance-education-workspaces'; export default function Page() { return <FinanceAccountsPage funds />; }

@@ -1,1 +1,1 @@
-import { FinancePlaceholder } from '@/components/finance-management'; export default function Page() { return <FinancePlaceholder title="Tithe records" />; }
+import { FinanceCrudPage } from '@/components/finance-education-workspaces'; export default function Page() { return <FinanceCrudPage type="tithes" title="Tithe records" />; }
