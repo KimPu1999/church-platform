@@ -1,0 +1,1 @@
+import AdminPlaceholder from '@/components/admin-placeholder'; export default function Page(){return <AdminPlaceholder title="Audit logs" description="Review protected actor, action, resource and timestamp history without exposing confidential payloads."/>;}

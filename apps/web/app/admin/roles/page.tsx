@@ -1,0 +1,1 @@
+import AdminPlaceholder from '@/components/admin-placeholder'; export default function Page(){return <AdminPlaceholder title="Roles & permissions" description="Manage role assignments and permission scopes through the protected RBAC administration workflow."/>;}

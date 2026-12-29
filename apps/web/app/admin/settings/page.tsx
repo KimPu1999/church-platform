@@ -1,0 +1,1 @@
+import AdminPlaceholder from '@/components/admin-placeholder'; export default function Page(){return <AdminPlaceholder title="System settings" description="Configure approved church-wide settings through authenticated administrator workflows."/>;}

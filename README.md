@@ -243,4 +243,10 @@ npm run dev
 
 If the error remains, run `npm ci` inside `apps/web`, then run the cleanup script again. The installed Next.js CLI does not support `next dev --webpack` in this repository.
 
+## Phase 19 full system audit
+
+Phase 19 adds evidence-based repository discovery and feature matrix reports under `docs/audits/phase-19-repository-discovery.md` and `docs/audits/phase-19-feature-matrix.md`. The audit also added missing route surfaces for admin roles, audit logs, settings, fellowship dashboard, member fellowship details, and member settings.
+
+The audit does not mark runtime functionality as verified without runtime evidence. Laravel execution remains blocked until `composer install` provides `apps/api/vendor/autoload.php`; Docker, PostgreSQL, Redis, E2E, backup restore, and Laravel authorization tests require an actual isolated runtime environment.
+
 Use `./scripts/deploy-production.sh --plan` for a non-mutating deployment plan. Applying a deployment requires `PRODUCTION_AUTHORIZED=true`. The script never resets volumes or automatically reverses migrations. Docker image builds, TLS validation, database migrations, queue processing, backups, and production smoke tests require real deployment infrastructure and remain operator responsibilities.
