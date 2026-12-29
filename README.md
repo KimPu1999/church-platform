@@ -53,13 +53,21 @@ cp apps/web/.env.example apps/web/.env.local
 cp apps/api/.env.example apps/api/.env
 ```
 
-Start PostgreSQL and Redis:
+Start PostgreSQL (Redis is optional for local development):
 
 ```bash
-docker compose up -d postgres redis
+docker compose up -d postgres
 ```
 
-Start the frontend:
+Start both local services with the recovery script:
+
+```bash
+./scripts/start-local.sh
+```
+
+The script uses file sessions/cache and synchronous queues, so Redis is not required. It defaults to PostgreSQL at `127.0.0.1:5432`; use `CHURCH_DB_PORT=5433 ./scripts/start-local.sh` when that is the port your local PostgreSQL actually uses.
+
+To start the frontend separately:
 
 ```bash
 cd apps/web
@@ -72,7 +80,8 @@ Start the API:
 ```bash
 cd apps/api
 composer install
-php artisan key:generate
+# Generate an application key only when apps/api/.env has no APP_KEY.
+if ! grep -qE '^APP_KEY=.+$' .env; then php artisan key:generate; fi
 php artisan migrate --seed
 # Redis is optional for local development; file sessions/cache and sync queues
 # keep the API usable when Redis is not running.
@@ -107,10 +116,10 @@ npm run build
 npm test -- --run
 
 cd ../api
-php artisan test
+vendor/bin/phpunit tests
 ```
 
-Frontend type checking and production builds can run with the installed Node dependencies. Frontend tests currently report no test files. Laravel tests and migrations require Composer dependencies, PostgreSQL and Redis.
+Frontend type checking and production builds can run with the installed Node dependencies. Laravel tests use PHPUnit directly in this minimal application. Redis is optional for local verification when file sessions/cache and synchronous queues are enabled.
 
 ## Troubleshooting
 
@@ -135,7 +144,7 @@ Check the API first:
 curl http://127.0.0.1:8000/api/v1/health
 ```
 
-If `vendor/autoload.php` is missing, run `composer install` inside `apps/api`. If Composer cannot resolve `repo.packagist.org`, fix the local network/DNS connection before starting Laravel. The frontend cannot complete login or protected API requests while the API is offline.
+If `vendor/autoload.php` is missing, run `composer install` inside `apps/api`. If the API health endpoint works but login reports a database error, verify `DB_HOST`, `DB_PORT`, `DB_DATABASE` and `DB_USERNAME` in `apps/api/.env`; do not run `migrate:fresh`. The frontend API URL is `NEXT_PUBLIC_API_URL=http://localhost:8000/api`, which intentionally includes the `/api` prefix because the client appends `/v1/...` paths.
 
 ### Production deployment
 

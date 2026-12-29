@@ -7,6 +7,7 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
@@ -40,7 +41,7 @@ class AuthController extends Controller
         return response()->json(['user' => $user->load('roles'), 'redirect' => $this->redirectFor($user)]);
     }
     public function me(Request $request) { return response()->json(['user' => $request->user()->load('roles')]); }
-    public function logout(Request $request) { $user = $request->user(); if ($user) DB::table('security_events')->insert(['actor_id' => $user->id, 'event' => 'auth.logout', 'ip_address' => $request->ip(), 'created_at' => now()]); auth()->logout(); $request->session()->invalidate(); $request->session()->regenerateToken(); return response()->noContent(); }
+    public function logout(Request $request) { $user = $request->user(); if ($user) DB::table('security_events')->insert(['actor_id' => $user->id, 'event' => 'auth.logout', 'ip_address' => $request->ip(), 'created_at' => now()]); Auth::guard('web')->logout(); $request->session()->invalidate(); $request->session()->regenerateToken(); return response()->noContent(); }
     public function forgotPassword(Request $request) { $request->validate(['email' => 'required|email']); Password::sendResetLink($request->only('email')); return response()->json(['message' => 'If that email is registered, a password reset link will be sent.']); }
     public function resetPassword(Request $request) { $data = $request->validate(['token' => 'required', 'email' => 'required|email', 'password' => ['required', 'confirmed', PasswordRule::min(10)->letters()->mixedCase()->numbers()]]); $status = Password::reset($data, function (User $user, string $password) { $user->forceFill(['password' => Hash::make($password), 'remember_token' => Str::random(60)])->save(); $user->tokens()->delete(); DB::table('security_events')->insert(['target_user_id' => $user->id, 'event' => 'auth.password_reset', 'created_at' => now()]); }); if ($status !== Password::PASSWORD_RESET) throw ValidationException::withMessages(['email' => __($status)]); return response()->json(['message' => 'Password reset successfully.']); }
     public function changePassword(Request $request) { $data = $request->validate(['current_password' => 'required', 'password' => ['required', 'confirmed', PasswordRule::min(10)->letters()->mixedCase()->numbers()]]); abort_unless(Hash::check($data['current_password'], $request->user()->password), 422, 'Current password is incorrect.'); $request->user()->update(['password' => Hash::make($data['password'])]); $request->user()->tokens()->delete(); DB::table('security_events')->insert(['actor_id' => $request->user()->id, 'event' => 'auth.password_changed', 'ip_address' => $request->ip(), 'created_at' => now()]); return response()->json(['message' => 'Password changed successfully.']); }
