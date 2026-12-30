@@ -97,9 +97,13 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::get('/reservations', [\App\Http\Controllers\LibraryManagementController::class, 'reservations']);
     Route::get('/acquisitions', [\App\Http\Controllers\LibraryManagementController::class, 'acquisitions']);
     Route::get('/reports', [\App\Http\Controllers\LibraryManagementController::class, 'reports']);
+    Route::post('/loans/issue', [\App\Http\Controllers\LibraryManagementController::class, 'issue']);
+    Route::post('/loans/{loan}/return', [\App\Http\Controllers\LibraryManagementController::class, 'returnLoan']);
+    Route::post('/loans/{loan}/renew', [\App\Http\Controllers\LibraryManagementController::class, 'renewLoan']);
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/library')->group(function () {
     Route::get('/', [\App\Http\Controllers\LibraryManagementController::class, 'memberPortal']);
+    Route::post('/catalog/{catalog}/reserve', [\App\Http\Controllers\LibraryManagementController::class, 'reserve']);
 });
 Route::prefix('v1/public/governance')->middleware('throttle:30,1')->group(function () {
     Route::get('/overview', [\App\Http\Controllers\GovernanceManagementController::class, 'publicOverview']);

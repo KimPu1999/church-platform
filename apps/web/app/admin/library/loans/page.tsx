@@ -1,2 +1,2 @@
-import { LibraryPlaceholder } from '@/components/library-management';
-export default function Page(){return <LibraryPlaceholder title="Borrowing and returns"/>;}
+import { LibraryLoansPage } from '@/components/step-18-21-workspaces';
+export default function Page(){return <LibraryLoansPage/>;}
