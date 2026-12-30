@@ -1,0 +1,5 @@
+import Link from 'next/link';
+import { CheckCircle2 } from 'lucide-react';
+import { PublicShell } from '@/components/site';
+export const metadata = { title: 'Registration Confirmation | Yangon Baptist Church' };
+export default function Page() { return <PublicShell><main className="grid min-h-[60vh] place-items-center bg-[#F1F2F3] px-5 py-16 dark:bg-ybc-black"><div className="max-w-lg rounded-2xl border bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900"><CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" /><h1 className="mt-5 text-2xl font-bold">Registration confirmation</h1><p className="mt-3 text-sm leading-6 text-slate-500">Your registration status and reference are shown immediately after submitting the event form. This page does not expose registration details through a predictable URL.</p><Link href="/events" className="mt-6 inline-flex rounded-lg bg-ybc-red px-4 py-3 text-sm font-bold text-white">Back to events</Link></div></main></PublicShell>; }

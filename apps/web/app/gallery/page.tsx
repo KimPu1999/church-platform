@@ -1,3 +1,3 @@
-import { GalleryPublicPage } from '@/components/public-community';
+import { PublicGalleryPage } from '@/components/public-gallery-premium';
 export const metadata = { title: 'Photo Gallery' };
-export default function Page() { return <GalleryPublicPage />; }
+export default function Page() { return <PublicGalleryPage />; }
