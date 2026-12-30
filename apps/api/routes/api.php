@@ -364,12 +364,18 @@ Route::prefix('v1/public')->middleware('throttle:20,1')->group(function () {
     Route::get('/news/{slug}', [\App\Http\Controllers\PublicController::class, 'newsArticle']);
     Route::get('/events', [\App\Http\Controllers\PublicController::class, 'events']);
     Route::get('/events/{slug}', [\App\Http\Controllers\PublicController::class, 'event']);
+    Route::get('/event-categories', [\App\Http\Controllers\PublicController::class, 'eventCategories']);
+    Route::get('/calendar', [\App\Http\Controllers\PublicController::class, 'eventCalendar']);
     Route::get('/fellowships', [\App\Http\Controllers\PublicController::class, 'fellowships']);
     Route::get('/fellowships/{slug}', [\App\Http\Controllers\PublicController::class, 'fellowship']);
     Route::get('/albums', [\App\Http\Controllers\PublicController::class, 'albums']);
     Route::get('/albums/{slug}', [\App\Http\Controllers\PublicController::class, 'album']);
     Route::get('/sermons', [\App\Http\Controllers\PublicController::class, 'sermons']);
     Route::get('/sermons/{slug}', [\App\Http\Controllers\PublicController::class, 'sermon']);
+    Route::get('/bulletins', [\App\Http\Controllers\PublicController::class, 'bulletins']);
+    Route::get('/bulletins/{reference}', [\App\Http\Controllers\PublicController::class, 'bulletin']);
+    Route::get('/newsletters', [\App\Http\Controllers\PublicController::class, 'newsletters']);
+    Route::get('/newsletters/{reference}', [\App\Http\Controllers\PublicController::class, 'newsletter']);
     Route::get('/leaders', [\App\Http\Controllers\PublicController::class, 'leaders']);
     Route::post('/contact', [\App\Http\Controllers\PublicController::class, 'contact']);
     Route::post('/prayer-requests', [\App\Http\Controllers\PublicController::class, 'prayerRequest']);

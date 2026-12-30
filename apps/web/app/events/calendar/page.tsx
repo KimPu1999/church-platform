@@ -1,3 +1,3 @@
-import { EventsPublicPage } from '@/components/public-programmes';
+import { ChurchCalendarPublic } from '@/components/events-public-premium';
 export const metadata = { title: 'Events calendar' };
-export default function CalendarPage() { return <EventsPublicPage calendar />; }
+export default function CalendarPage() { return <ChurchCalendarPublic />; }

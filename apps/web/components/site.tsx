@@ -16,9 +16,9 @@ const navigation: readonly NavItem[] = [
   { label: 'About Us', my: 'အသင်းတော်အကြောင်း', href: '/about', children: [['Our Church', '/about'], ['Church History', '/about/history'], ['Our Beliefs', '/about/beliefs'], ['Leadership', '/leadership']] },
   { label: 'Worship', my: 'ဝတ်ပြုခြင်း', href: '/worship', children: [['Worship Services', '/services'], ['Watch Live', '/watch-live'], ['Sermon Library', '/sermons'], ['Visit Us', '/visit']] },
   { label: 'Ministries', my: 'ဓမ္မအမှုများ', href: '/ministries', children: [['Ministries', '/ministries'], ['Fellowships', '/fellowships']] },
-  { label: 'Events', my: 'ပွဲများ', href: '/events' },
+  { label: 'Events', my: 'ပွဲများ', href: '/events', children: [['Upcoming Events', '/events'], ['Church Calendar', '/calendar'], ['Past Events', '/events/past'], ['Celebrations', '/events/celebrations'], ['Conferences', '/events/conferences'], ['Mission Outreach', '/events/outreach'], ['Community Activities', '/community']] },
   { label: 'Sermons', my: 'တရားဒေသနာများ', href: '/sermons' },
-  { label: 'Resources', my: 'အရင်းအမြစ်များ', href: '/library', children: [['Library', '/library'], ['Sermon Series', '/sermon-series'], ['Media Library', '/media/library']] },
+  { label: 'Resources', my: 'အရင်းအမြစ်များ', href: '/library', children: [['Library', '/library'], ['Church News', '/news'], ['Announcements', '/announcements'], ['Sunday Bulletins', '/bulletins'], ['Newsletters', '/newsletters'], ['Sermon Series', '/sermon-series'], ['Media Library', '/media/library']] },
   { label: 'Gallery', my: 'ဓာတ်ပုံပြခန်း', href: '/gallery' },
   { label: 'Contact', my: 'ဆက်သွယ်ရန်', href: '/contact' },
 ] as const;
