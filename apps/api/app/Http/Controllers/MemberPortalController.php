@@ -6,6 +6,7 @@ use App\Models\Announcement;
 use App\Models\Event;
 use App\Models\Member;
 use App\Models\Sermon;
+use App\Services\MemberAccountResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -111,8 +112,9 @@ class MemberPortalController extends Controller
     {
         $user = $request->user();
         abort_unless($user && $user->account_status === 'active' && ($user->hasRole('church_member') || $user->hasRole('fellowship_leader')), 403, 'Active member portal access is required.');
-        abort_unless($user->member, 404, 'No linked member profile.');
-        return $user->member;
+        $member = app(MemberAccountResolver::class)->resolve($user);
+        abort_unless($member, 404, 'Your account is not linked to a church member profile. Please contact the church office.');
+        return $member;
     }
 
     private function attendanceSummary(Member $member): array

@@ -17,6 +17,7 @@ class User extends Authenticatable implements \Illuminate\Contracts\Auth\MustVer
 
     public function roles() { return $this->belongsToMany(Role::class); }
     public function member() { return $this->belongsTo(Member::class, 'member_id'); }
+    public function memberAccountLink() { return $this->hasOne(MemberAccountLink::class, 'user_id'); }
     public function church() { return $this->belongsTo(Church::class); }
 
     public function hasRole(string $role): bool

@@ -354,9 +354,11 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->group(function
     });
     Route::prefix('v1/admin/members/{member}/portal')->group(function () {
         Route::get('/', [\App\Http\Controllers\MemberPortalAccessController::class, 'status']);
+        Route::post('/link', [\App\Http\Controllers\MemberPortalAccessController::class, 'linkExisting']);
         Route::post('/invite', [\App\Http\Controllers\MemberPortalAccessController::class, 'invite']);
         Route::post('/suspend', [\App\Http\Controllers\MemberPortalAccessController::class, 'suspend']);
         Route::post('/restore', [\App\Http\Controllers\MemberPortalAccessController::class, 'restore']);
+        Route::post('/unlink', [\App\Http\Controllers\MemberPortalAccessController::class, 'unlink']);
         Route::post('/invite/revoke', [\App\Http\Controllers\MemberPortalAccessController::class, 'revokeInvitation']);
     });
     Route::prefix('v1/admin')->middleware(PermissionMiddleware::class . ':users.view')->group(function () { Route::get('/users', [\App\Http\Controllers\AdminUserController::class, 'index']); Route::post('/users', [\App\Http\Controllers\AdminUserController::class, 'store']); Route::get('/users/{user}', [\App\Http\Controllers\AdminUserController::class, 'show']); Route::patch('/users/{user}', [\App\Http\Controllers\AdminUserController::class, 'update']); Route::post('/users/{user}/approve', [\App\Http\Controllers\AdminUserController::class, 'approve']); Route::post('/users/{user}/suspend', [\App\Http\Controllers\AdminUserController::class, 'suspend']); Route::post('/users/{user}/activate', [\App\Http\Controllers\AdminUserController::class, 'activate']); Route::get('/roles', [\App\Http\Controllers\AdminUserController::class, 'roles']); Route::get('/permissions', [\App\Http\Controllers\AdminUserController::class, 'permissions']); Route::get('/audit-logs', [\App\Http\Controllers\AdminUserController::class, 'auditLogs']); });
