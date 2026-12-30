@@ -1,1 +1,1 @@
-import AnnouncementPlaceholder from '@/components/announcement-placeholder'; export default function Page(){return <AnnouncementPlaceholder title="Edit announcement" description="Edit bilingual content and preserve a new version when published content changes."/>}
+import AnnouncementEdit from '@/components/announcement-edit'; export default function Page(){return <AnnouncementEdit/>}

@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; --ybc-primary: 200 16 46; --ybc-red-hover: 165 13 37; --ybc-yellow: 255 208 0; --ybc-white: 255 255 255; --ybc-black: 17 17 17; --ybc-secondary: 165 13 37; --ybc-accent: 255 208 0; --ybc-background: 255 255 255; --ybc-dark-background: 17 17 17; }
+:root { color-scheme: light; --ybc-red: 200 16 46; --ybc-primary: 200 16 46; --ybc-red-hover: 165 13 37; --ybc-yellow: 255 208 0; --ybc-white: 255 255 255; --ybc-black: 17 17 17; --ybc-bg: 241 242 243; --ybc-border: 213 215 218; --ybc-table-header: 229 230 232; --ybc-muted: 75 75 75; --ybc-secondary: 165 13 37; --ybc-accent: 255 208 0; --ybc-background: 255 255 255; --ybc-dark-background: 17 17 17; }
 :root.dark { color-scheme: dark; }
 * { border-color: #e7e1d5; }
 html { scroll-behavior: smooth; }

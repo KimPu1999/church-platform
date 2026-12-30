@@ -2,40 +2,82 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { BarChart3, Bell, BookOpen, CalendarDays, Church, DollarSign, FileText, Globe2, HeartHandshake, Image, Inbox, LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, Users, Workflow, X } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Bell, BarChart3, CalendarDays, ChevronDown, House, Image, Layers3, LogOut, Megaphone, Menu, Search, Settings, Users, X, type LucideIcon } from 'lucide-react';
 import { AuthGuard, useAuth } from '@/components/auth';
 import { BrandMark } from '@/components/branding';
+import { apiFetch } from '@/lib/api';
 
-type NavItem = { label: string; href: string; icon: typeof LayoutDashboard };
+type NavItem = { label: string; href: string; icon: LucideIcon };
 const navItems: NavItem[] = [
-  { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
-  { label: 'Website Management', href: '/admin/website', icon: Globe2 },
-  { label: 'Publishing Center', href: '/admin/publishing', icon: Workflow }, { label: 'Contact Inbox', href: '/admin/inbox', icon: Inbox },
-  { label: 'Visit Requests', href: '/admin/visits', icon: HeartHandshake }, { label: 'Service Schedule', href: '/admin/services', icon: CalendarDays },
-  { label: 'Members', href: '/admin/members', icon: Users }, { label: 'Families', href: '/admin/families', icon: HeartHandshake },
-  { label: 'Fellowships', href: '/admin/fellowships', icon: Church }, { label: 'Attendance', href: '/admin/attendance', icon: CalendarDays },
-  { label: 'Announcements', href: '/admin/announcements', icon: Bell }, { label: 'Photo Gallery', href: '/admin/gallery', icon: Image },
-  { label: 'Events & Worship', href: '/admin/events', icon: CalendarDays }, { label: 'Sermons & Teaching', href: '/admin/sermons', icon: BookOpen },
-  { label: 'Prayer Ministry', href: '/admin/prayer', icon: HeartHandshake }, { label: 'Finance', href: '/admin/finance', icon: DollarSign },
-  { label: 'Reports & Analytics', href: '/admin/reports', icon: BarChart3 }, { label: 'Users', href: '/admin/users', icon: Users },
-  { label: 'Audit Logs', href: '/admin/audit-logs', icon: FileText }, { label: 'Settings', href: '/admin/settings', icon: Settings },
+  { label: 'Dashboard', href: '/admin/dashboard', icon: House },
+  { label: 'Members', href: '/admin/members', icon: Users },
+  { label: 'Fellowships', href: '/admin/fellowships', icon: Layers3 },
+  { label: 'Announcements', href: '/admin/announcements', icon: Megaphone },
+  { label: 'Events', href: '/admin/events', icon: CalendarDays },
+  { label: 'Gallery', href: '/admin/gallery', icon: Image },
+  { label: 'Reports', href: '/admin/reports', icon: BarChart3 },
+  { label: 'Settings', href: '/admin/settings', icon: Settings },
 ];
+type SearchResult = { id: number; title: string; type: string; href: string };
+type NotificationRow = { id: number; type?: string; read_at?: string | null; data?: { title?: string; message?: string; body?: string } };
+type NotificationResponse = { data: { data: NotificationRow[] }; unread_count: number };
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default function AdminLayout({ children }: { children: ReactNode }) {
   return <AuthGuard roles={['super_admin', 'church_admin', 'pastor', 'church_secretary', 'media_admin', 'finance_officer']}><AdminShell>{children}</AdminShell></AuthGuard>;
 }
 
-function AdminShell({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = useState(false); const { user, logout } = useAuth(); const pathname = usePathname(); const router = useRouter();
+function AdminShell({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [notificationOpen, setNotificationOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<SearchResult[]>([]);
+  const [notifications, setNotifications] = useState<NotificationRow[]>([]);
+  const [unread, setUnread] = useState(0);
+  const { user, logout } = useAuth();
+  const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (query.trim().length < 2) { setResults([]); return; }
+      void apiFetch<{ data: SearchResult[] }>(`/v1/admin/search?q=${encodeURIComponent(query)}`).then((response) => setResults(response.data)).catch(() => setResults([]));
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  async function loadNotifications() {
+    try {
+      const response = await apiFetch<NotificationResponse>('/v1/account/notifications');
+      setNotifications(response.data?.data ?? []);
+      setUnread(response.unread_count ?? 0);
+    } catch { /* The bell remains available while the API is offline. */ }
+  }
+
+  useEffect(() => { void loadNotifications(); }, []);
+
+  async function markRead(id: number) {
+    try {
+      await apiFetch(`/v1/account/notifications/${id}/read`, { method: 'PATCH' });
+      setNotifications((current) => current.map((item) => item.id === id ? { ...item, read_at: new Date().toISOString() } : item));
+      setUnread((current) => Math.max(0, current - 1));
+    } catch { /* Keep the notification unread when the request fails. */ }
+  }
+
   async function signOut() { await logout(); router.replace('/login'); }
-  return <div className="min-h-screen overflow-x-hidden bg-[#f5f6f8] dark:bg-slate-950">
-    {open && <button aria-label="Close navigation" className="fixed inset-0 z-30 bg-slate-950/40 md:hidden" onClick={() => setOpen(false)} />}
-    <aside className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-slate-200 bg-white transition-transform dark:border-slate-800 dark:bg-slate-900 ${open ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
-      <div className="flex h-20 items-center justify-between border-b border-slate-100 px-5 dark:border-slate-800"><Link href="/admin/dashboard" className="flex items-center gap-3" onClick={() => setOpen(false)}><BrandMark /></Link><button aria-label="Close navigation" className="rounded-lg p-2 text-slate-500 md:hidden" onClick={() => setOpen(false)}><X className="h-5 w-5" /></button></div>
-      <nav className="flex-1 overflow-y-auto px-3 py-4"><div className="space-y-1">{navItems.map(({ label, href, icon: Icon }) => { const active = pathname === href || (href !== '/admin/dashboard' && pathname.startsWith(`${href}/`)); return <Link key={href} href={href} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${active ? 'bg-ybc-burgundy text-white shadow-md shadow-ybc-burgundy/10' : 'text-slate-600 hover:bg-slate-100 hover:text-ybc-burgundy dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'}`}><Icon className={`h-4 w-4 shrink-0 ${active ? 'text-ybc-gold' : 'text-slate-400'}`} />{label}</Link>; })}</div></nav>
-      <div className="border-t border-slate-100 p-4 dark:border-slate-800"><div className="mb-3 flex items-center gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ybc-burgundy text-sm font-bold text-white">{user?.name?.[0]?.toUpperCase() ?? 'A'}</span><div className="min-w-0"><p className="truncate text-sm font-bold text-ybc-burgundy dark:text-white">{user?.name ?? 'Administrator'}</p><p className="truncate text-xs capitalize text-slate-500">{user?.auth_role?.replaceAll('_', ' ') ?? 'Admin'}</p></div></div><button onClick={() => void signOut()} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-red-50 hover:text-red-700 dark:text-slate-300 dark:hover:bg-red-950/30 dark:hover:text-red-300"><LogOut className="h-4 w-4" />Sign out</button></div>
+
+  return <div className="min-h-screen overflow-x-hidden bg-[#F1F2F3] dark:bg-ybc-black">
+    <button className={`fixed inset-0 z-30 bg-black/30 md:hidden ${open ? 'block' : 'hidden'}`} aria-label="Close navigation" onClick={() => setOpen(false)} />
+    <aside className={`fixed inset-y-0 left-0 z-40 flex w-[278px] flex-col border-r border-[#D5D7DA] bg-white transition-transform dark:border-slate-700 dark:bg-slate-900 ${open ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
+      <div className="border-b border-[#D5D7DA] px-5 pb-5 pt-6"><div className="flex justify-end md:hidden"><button aria-label="Close navigation" onClick={() => setOpen(false)}><X className="h-5 w-5 text-ybc-black" /></button></div><Link href="/admin/dashboard" onClick={() => setOpen(false)} className="flex flex-col items-center"><BrandMark variant="compact" size="large" /><span className="mt-4 text-center text-[25px] font-extrabold leading-[1.05] text-ybc-black dark:text-white">Yangon<br />Baptist Church</span><span className="mt-2 text-[10px] font-bold uppercase tracking-[.2em] text-ybc-muted">YBC Admin</span></Link></div>
+      <nav className="flex-1 space-y-1 overflow-y-auto px-4 py-5">{navItems.map(({ label, href, icon: Icon }) => { const active = pathname === href || (href !== '/admin/dashboard' && pathname.startsWith(`${href}/`)); return <Link key={href} href={href} onClick={() => setOpen(false)} className={`flex h-[50px] items-center gap-4 rounded-lg px-4 text-[15px] font-semibold transition ${active ? 'bg-ybc-red text-white' : 'text-ybc-black hover:bg-[#F1F2F3] dark:text-slate-200 dark:hover:bg-slate-800'}`}><Icon className="h-6 w-6" />{label}</Link>; })}</nav>
+      <div className="border-t border-[#D5D7DA] p-4"><div className="flex items-center gap-3 rounded-lg bg-[#F1F2F3] p-3 dark:bg-slate-800"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ybc-red text-sm font-bold text-white">{user?.name?.[0]?.toUpperCase() ?? 'A'}</span><div className="min-w-0"><p className="truncate text-sm font-bold text-ybc-black dark:text-white">{user?.name ?? 'Administrator'}</p><p className="truncate text-xs text-ybc-muted">{user?.auth_role?.replaceAll('_', ' ') ?? 'Admin'}</p></div></div><button onClick={() => void signOut()} className="mt-3 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-ybc-black hover:bg-red-50 hover:text-ybc-red"><LogOut className="h-4 w-4" />Sign out</button></div>
     </aside>
-    <div className="min-w-0 md:pl-72"><header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 sm:px-5 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90 md:px-8"><button aria-label="Open navigation" className="rounded-lg p-2 text-ybc-burgundy hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800 md:hidden" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></button><div className="hidden items-center gap-2 text-sm font-semibold text-slate-500 md:flex"><ShieldCheck className="h-4 w-4 text-ybc-gold" />Protected church administration</div><div className="ml-auto flex min-w-0 items-center gap-3 text-sm"><span className="hidden max-w-[40vw] truncate text-slate-500 sm:block">{user?.email}</span><span className="grid h-9 w-9 place-items-center rounded-full bg-ybc-gold text-sm font-bold text-white">{user?.name?.[0]?.toUpperCase() ?? 'A'}</span></div></header>{children}</div>
+    <div className="min-w-0 md:pl-[278px]"><header className="sticky top-0 z-20 flex h-[74px] items-center gap-4 border-b border-[#D5D7DA] bg-white px-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:px-6 lg:px-8">
+      <button aria-label="Open navigation" className="rounded-lg p-2 text-ybc-black md:hidden" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></button>
+      <div className="relative min-w-0 flex-1"><div className="flex h-11 max-w-[650px] items-center gap-3 rounded-lg border border-[#D5D7DA] bg-[#F1F2F3] px-4 dark:bg-slate-800"><Search className="h-5 w-5 shrink-0 text-ybc-muted" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search members, fellowships, events, announcements..." className="min-w-0 flex-1 bg-transparent text-sm text-ybc-black outline-none placeholder:text-ybc-muted dark:text-white" /></div>{query.length > 1 && <div className="absolute left-0 top-14 z-50 w-full max-w-[650px] overflow-hidden rounded-lg border border-[#D5D7DA] bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">{results.length ? results.map((result) => <Link key={`${result.type}-${result.id}`} href={result.href} onClick={() => setQuery('')} className="block border-b border-slate-100 px-4 py-3 hover:bg-[#F1F2F3] dark:border-slate-700 dark:hover:bg-slate-800"><p className="text-sm font-bold text-ybc-black dark:text-white">{result.title}</p><p className="mt-1 text-xs text-ybc-muted">{result.type}</p></Link>) : <p className="px-4 py-4 text-sm text-ybc-muted">No authorized records found.</p>}</div>}</div>
+      <div className="ml-auto flex items-center gap-3"><div className="relative"><button type="button" onClick={() => { setNotificationOpen((current) => !current); setProfileOpen(false); }} aria-label="Notifications" className="relative rounded-lg p-2 text-ybc-black hover:bg-[#F1F2F3] dark:text-white dark:hover:bg-slate-800"><Bell className="h-5 w-5" />{unread > 0 && <span className="absolute right-0 top-0 grid min-h-4 min-w-4 place-items-center rounded-full bg-ybc-red px-1 text-[10px] font-bold text-white">{unread > 99 ? '99+' : unread}</span>}</button>{notificationOpen && <div className="absolute right-0 top-12 z-50 w-[330px] overflow-hidden rounded-lg border border-[#D5D7DA] bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900"><div className="flex items-center justify-between border-b border-[#D5D7DA] px-4 py-3"><p className="font-bold text-ybc-black dark:text-white">Notifications</p>{unread > 0 && <button type="button" onClick={() => void apiFetch('/v1/account/notifications/read-all', { method: 'PATCH' }).then(() => { setUnread(0); setNotifications((items) => items.map((item) => ({ ...item, read_at: new Date().toISOString() }))); })} className="text-xs font-bold text-ybc-red">Mark all read</button>}</div>{notifications.length ? <div className="max-h-80 overflow-y-auto">{notifications.slice(0, 8).map((item) => <button type="button" key={item.id} onClick={() => void markRead(item.id)} className={`block w-full border-b border-slate-100 px-4 py-3 text-left hover:bg-[#F1F2F3] dark:border-slate-700 dark:hover:bg-slate-800 ${item.read_at ? 'opacity-60' : ''}`}><p className="text-sm font-bold text-ybc-black dark:text-white">{item.data?.title ?? item.type ?? 'Church notification'}</p><p className="mt-1 text-xs text-ybc-muted">{item.data?.message ?? item.data?.body ?? 'Open to mark this notification as read.'}</p></button>)}</div> : <p className="px-4 py-8 text-center text-sm text-ybc-muted">You have no notifications.</p>}<Link href="/member/notifications" onClick={() => setNotificationOpen(false)} className="block border-t border-[#D5D7DA] px-4 py-3 text-center text-sm font-bold text-ybc-red">View all notifications</Link></div>}</div><span className="hidden h-8 border-l border-[#D5D7DA] sm:block" /><div className="relative"><button onClick={() => { setProfileOpen((value) => !value); setNotificationOpen(false); }} className="flex items-center gap-2 rounded-lg p-1 text-left hover:bg-[#F1F2F3] dark:hover:bg-slate-800"><span className="grid h-10 w-10 place-items-center rounded-full bg-ybc-red text-sm font-bold text-white">{user?.name?.[0]?.toUpperCase() ?? 'A'}</span><span className="hidden sm:block"><span className="block max-w-32 truncate text-sm font-bold text-ybc-black dark:text-white">{user?.name ?? 'Administrator'}</span><span className="block text-xs text-ybc-muted">YBC Admin</span></span><ChevronDown className="hidden h-4 w-4 text-ybc-black sm:block" /></button>{profileOpen && <div className="absolute right-0 top-14 z-50 w-48 rounded-lg border border-[#D5D7DA] bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900"><Link href="/account/security" className="block rounded px-3 py-2 text-sm text-ybc-black hover:bg-[#F1F2F3] dark:text-white dark:hover:bg-slate-800">My Profile</Link><Link href="/account/security" className="block rounded px-3 py-2 text-sm text-ybc-black hover:bg-[#F1F2F3] dark:text-white dark:hover:bg-slate-800">Account Security</Link><Link href="/admin/settings/mfa" className="block rounded px-3 py-2 text-sm text-ybc-black hover:bg-[#F1F2F3] dark:text-white dark:hover:bg-slate-800">MFA Settings</Link><Link href="/admin/settings" className="block rounded px-3 py-2 text-sm text-ybc-black hover:bg-[#F1F2F3] dark:text-white dark:hover:bg-slate-800">Settings</Link><button onClick={() => void signOut()} className="w-full rounded px-3 py-2 text-left text-sm text-ybc-red hover:bg-red-50">Logout</button></div>}</div></div>
+    </header>{children}</div>
   </div>;
 }
