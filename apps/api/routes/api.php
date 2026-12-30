@@ -504,6 +504,57 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::post('/bulletins', [\App\Http\Controllers\CommunicationCenterController::class, 'storeBulletin']);
     Route::post('/{type}/{id}/publish', [\App\Http\Controllers\CommunicationCenterController::class, 'publishContent']);
 });
+
+// Steps 51–54: digital archive, knowledge search and learning academy cores.
+Route::get('/v1/public/history', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'publicHistory'])->middleware('throttle:30,1');
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/archive')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'archiveDashboard']);
+    Route::get('/collections', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'archiveCollections']);
+    Route::post('/collections', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'storeArchiveCollection']);
+    Route::get('/records', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'archiveRecords']);
+    Route::post('/records', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'storeArchiveRecord']);
+    Route::post('/records/{id}/{action}', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'archiveAction']);
+    Route::get('/search', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'archiveSearch']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/archive')->group(function () {
+    Route::get('/', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'memberLibrary']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/knowledge')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'knowledgeDashboard']);
+    Route::get('/collections', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'knowledgeCollections']);
+    Route::post('/collections', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'storeKnowledgeCollection']);
+    Route::get('/sources', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'knowledgeSources']);
+    Route::post('/sources', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'storeKnowledgeSource']);
+    Route::get('/search', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'knowledgeSearch']);
+    Route::post('/assistant/ask', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'knowledgeAsk']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/academy')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'academyDashboard']);
+    Route::get('/programs', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'academyPrograms']);
+    Route::get('/courses', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'academyCourses']);
+    Route::post('/courses', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'storeAcademyCourse']);
+    Route::get('/courses/{course}/lessons', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'academyLessons']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/academy')->group(function () {
+    Route::get('/', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'myAcademy']);
+    Route::get('/catalog', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'academyCourses']);
+    Route::post('/courses/{course}/enroll', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'enrollAcademy']);
+    Route::post('/lessons/{lesson}/progress', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'academyProgress']);
+    Route::post('/lessons/{lesson}/notes', [\App\Http\Controllers\ArchiveKnowledgeAcademyController::class, 'academyNote']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/website')->group(function () {
+    Route::get('/cms-overview', [\App\Http\Controllers\WebsiteCmsEnhancementController::class, 'overview']);
+    Route::get('/pages/{page}/versions', [\App\Http\Controllers\WebsiteCmsEnhancementController::class, 'versions']);
+    Route::post('/pages/{page}/submit', [\App\Http\Controllers\WebsiteCmsEnhancementController::class, 'submit']);
+    Route::post('/pages/{page}/{decision}', [\App\Http\Controllers\WebsiteCmsEnhancementController::class, 'review']);
+    Route::get('/pages/{page}/preview', [\App\Http\Controllers\WebsiteCmsEnhancementController::class, 'preview']);
+    Route::get('/redirects', [\App\Http\Controllers\WebsiteCmsEnhancementController::class, 'redirects']);
+    Route::post('/redirects', [\App\Http\Controllers\WebsiteCmsEnhancementController::class, 'storeRedirect']);
+    Route::get('/pages/{page}/translations', [\App\Http\Controllers\WebsiteCmsEnhancementController::class, 'translations']);
+    Route::post('/pages/{page}/translations', [\App\Http\Controllers\WebsiteCmsEnhancementController::class, 'storeTranslation']);
+    Route::get('/pages/{page}/seo', [\App\Http\Controllers\WebsiteCmsEnhancementController::class, 'seo']);
+    Route::patch('/pages/{page}/seo', [\App\Http\Controllers\WebsiteCmsEnhancementController::class, 'updateSeo']);
+});
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member')->group(function () {
     Route::get('/inbox', [\App\Http\Controllers\CommunicationCenterController::class, 'inbox']);
     Route::get('/inbox/{id}', [\App\Http\Controllers\CommunicationCenterController::class, 'conversation']);
@@ -832,4 +883,100 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/ministry')->group(function () {
     Route::get('/assets', [\App\Http\Controllers\AssetManagementController::class, 'index']);
+});
+
+// Steps 55–56 CRM journey and event operations. Public intake stores only consented contact data.
+Route::post('/v1/public/crm/visitors', [\App\Http\Controllers\CrmJourneyController::class, 'publicVisitor'])->middleware('throttle:10,1');
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/crm')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\CrmJourneyController::class, 'dashboard']);
+    Route::get('/visitors', [\App\Http\Controllers\CrmJourneyController::class, 'visitors']);
+    Route::get('/journeys', [\App\Http\Controllers\CrmJourneyController::class, 'journeys']);
+    Route::post('/journeys/{journey}/{action}', [\App\Http\Controllers\CrmJourneyController::class, 'journeyAction']);
+    Route::get('/follow-ups', [\App\Http\Controllers\CrmJourneyController::class, 'followups']);
+    Route::post('/follow-ups', [\App\Http\Controllers\CrmJourneyController::class, 'storeFollowup']);
+    Route::post('/follow-ups/{followup}/{action}', [\App\Http\Controllers\CrmJourneyController::class, 'followupAction']);
+    Route::get('/connections', [\App\Http\Controllers\CrmJourneyController::class, 'connections']);
+    Route::post('/connections/{connection}/{action}', [\App\Http\Controllers\CrmJourneyController::class, 'connectionAction']);
+    Route::get('/placements', [\App\Http\Controllers\CrmJourneyController::class, 'placements']);
+    Route::post('/placements/{placement}/{action}', [\App\Http\Controllers\CrmJourneyController::class, 'placementAction']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/crm')->group(function () {
+    Route::get('/timeline', [\App\Http\Controllers\CrmJourneyController::class, 'memberTimeline']);
+    Route::post('/connections', [\App\Http\Controllers\CrmJourneyController::class, 'storeConnection']);
+    Route::get('/preferences', [\App\Http\Controllers\CrmJourneyController::class, 'preferences']);
+    Route::patch('/preferences', [\App\Http\Controllers\CrmJourneyController::class, 'updatePreferences']);
+    Route::get('/consents', [\App\Http\Controllers\CrmJourneyController::class, 'consents']);
+    Route::post('/consents', [\App\Http\Controllers\CrmJourneyController::class, 'storeConsent']);
+    Route::post('/placements', [\App\Http\Controllers\CrmJourneyController::class, 'storePlacement']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/events-operations')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\EventOperationsController::class, 'dashboard']);
+    Route::get('/events/{event}/ticket-categories', [\App\Http\Controllers\EventOperationsController::class, 'ticketCategories']);
+    Route::post('/events/{event}/ticket-categories', [\App\Http\Controllers\EventOperationsController::class, 'storeTicketCategory']);
+    Route::post('/registrations/{registration}/ticket', [\App\Http\Controllers\EventOperationsController::class, 'issueTicket']);
+    Route::get('/checkin/desks/{event}', [\App\Http\Controllers\EventOperationsController::class, 'desks']);
+    Route::post('/checkin/desks/{event}', [\App\Http\Controllers\EventOperationsController::class, 'storeDesk']);
+    Route::post('/checkin', [\App\Http\Controllers\EventOperationsController::class, 'checkin']);
+    Route::get('/events/{event}/waitlist', [\App\Http\Controllers\EventOperationsController::class, 'waitlist']);
+    Route::get('/events/{event}/tasks', [\App\Http\Controllers\EventOperationsController::class, 'tasks']);
+    Route::post('/events/{event}/tasks', [\App\Http\Controllers\EventOperationsController::class, 'storeTask']);
+    Route::post('/tasks/{task}/{action}', [\App\Http\Controllers\EventOperationsController::class, 'taskAction']);
+    Route::get('/events/{event}/checklists', [\App\Http\Controllers\EventOperationsController::class, 'checklists']);
+    Route::post('/events/{event}/checklists', [\App\Http\Controllers\EventOperationsController::class, 'storeChecklist']);
+    Route::post('/checklists/{checklist}/complete', [\App\Http\Controllers\EventOperationsController::class, 'completeChecklist']);
+    Route::post('/registrations/{registration}/certificate', [\App\Http\Controllers\EventOperationsController::class, 'issueCertificate']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/events')->group(function () {
+    Route::get('/registered', [\App\Http\Controllers\EventOperationsController::class, 'memberRegistered']);
+    Route::post('/{event}/feedback', [\App\Http\Controllers\EventOperationsController::class, 'feedback']);
+});
+
+// Steps 57–59: giving, worship planning and confidential pastoral care extensions.
+Route::get('/v1/public/giving/options', [\App\Http\Controllers\GivingOperationsController::class, 'publicOptions'])->middleware('throttle:30,1');
+Route::post('/v1/public/giving/intents', [\App\Http\Controllers\GivingOperationsController::class, 'publicIntent'])->middleware('throttle:10,1');
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/giving')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\GivingOperationsController::class, 'dashboard']);
+    Route::get('/categories', [\App\Http\Controllers\GivingOperationsController::class, 'categories']);
+    Route::get('/campaigns', [\App\Http\Controllers\GivingOperationsController::class, 'campaigns']);
+    Route::post('/campaigns', [\App\Http\Controllers\GivingOperationsController::class, 'storeCampaign']);
+    Route::post('/campaigns/{campaign}/{action}', [\App\Http\Controllers\GivingOperationsController::class, 'campaignAction']);
+    Route::get('/pledges', [\App\Http\Controllers\GivingOperationsController::class, 'pledges']);
+    Route::post('/pledges', [\App\Http\Controllers\GivingOperationsController::class, 'storePledge']);
+    Route::get('/recurring', [\App\Http\Controllers\GivingOperationsController::class, 'recurring']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/giving')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\GivingOperationsController::class, 'memberDashboard']);
+    Route::get('/history', [\App\Http\Controllers\GivingOperationsController::class, 'memberHistory']);
+    Route::get('/pledges', [\App\Http\Controllers\GivingOperationsController::class, 'memberPledges']);
+    Route::post('/pledges', [\App\Http\Controllers\GivingOperationsController::class, 'memberStorePledge']);
+    Route::get('/recurring', [\App\Http\Controllers\GivingOperationsController::class, 'memberRecurring']);
+    Route::post('/recurring', [\App\Http\Controllers\GivingOperationsController::class, 'memberStoreRecurring']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/worship-planning')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\WorshipPlanningController::class, 'dashboard']);
+    Route::get('/plans', [\App\Http\Controllers\WorshipPlanningController::class, 'plans']);
+    Route::post('/services/{service}/plan', [\App\Http\Controllers\WorshipPlanningController::class, 'storePlan']);
+    Route::get('/services/{service}/assignments', [\App\Http\Controllers\WorshipPlanningController::class, 'assignments']);
+    Route::post('/services/{service}/assignments', [\App\Http\Controllers\WorshipPlanningController::class, 'storeAssignment']);
+    Route::get('/rehearsals', [\App\Http\Controllers\WorshipPlanningController::class, 'rehearsals']);
+    Route::post('/rehearsals', [\App\Http\Controllers\WorshipPlanningController::class, 'storeRehearsal']);
+    Route::get('/services/{service}/readiness', [\App\Http\Controllers\WorshipPlanningController::class, 'readiness']);
+    Route::post('/services/{service}/readiness', [\App\Http\Controllers\WorshipPlanningController::class, 'storeReadiness']);
+    Route::post('/readiness/{item}/complete', [\App\Http\Controllers\WorshipPlanningController::class, 'completeReadiness']);
+    Route::get('/templates', [\App\Http\Controllers\WorshipPlanningController::class, 'templates']);
+    Route::post('/templates', [\App\Http\Controllers\WorshipPlanningController::class, 'storeTemplate']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/pastoral-care')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\PastoralCareController::class, 'dashboard']);
+    Route::get('/requests', [\App\Http\Controllers\PastoralCareController::class, 'requests']);
+    Route::post('/requests/{careRequest}/assign', [\App\Http\Controllers\PastoralCareController::class, 'assign']);
+    Route::get('/cases', [\App\Http\Controllers\PastoralCareController::class, 'cases']);
+    Route::post('/cases/{case}/notes', [\App\Http\Controllers\PastoralCareController::class, 'note']);
+    Route::get('/appointments', [\App\Http\Controllers\PastoralCareController::class, 'appointments']);
+    Route::get('/referrals', [\App\Http\Controllers\PastoralCareController::class, 'referrals']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/pastoral-care')->group(function () {
+    Route::get('/requests', [\App\Http\Controllers\PastoralCareController::class, 'memberRequests']);
+    Route::post('/requests', [\App\Http\Controllers\PastoralCareController::class, 'memberStoreRequest']);
+    Route::post('/appointments', [\App\Http\Controllers\PastoralCareController::class, 'memberAppointment']);
 });
