@@ -1,3 +1,3 @@
-import { FinanceDashboard } from '@/components/finance-management';
+import { FinanceDashboardPage } from '@/components/step-11-14-dashboards';
 export const metadata = { title: 'Finance | YBC Admin Dashboardistration' };
-export default function Page() { return <FinanceDashboard />; }
+export default function Page() { return <FinanceDashboardPage />; }

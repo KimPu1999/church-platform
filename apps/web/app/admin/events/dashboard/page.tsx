@@ -1,2 +1,2 @@
-import { EventDashboard } from '@/components/event-management';
-export default function Page() { return <EventDashboard />; }
+import { EventsDashboard } from '@/components/step-11-14-dashboards';
+export default function Page() { return <EventsDashboard />; }

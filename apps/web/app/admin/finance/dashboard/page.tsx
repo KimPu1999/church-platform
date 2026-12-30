@@ -1,2 +1,2 @@
-import { FinanceDashboard } from '@/components/finance-management';
-export default function Page() { return <FinanceDashboard />; }
+import { FinanceDashboardPage } from '@/components/step-11-14-dashboards';
+export default function Page() { return <FinanceDashboardPage />; }
