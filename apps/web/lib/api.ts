@@ -1,5 +1,13 @@
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api').replace(/\/$/, '');
-const API_ROOT = API_URL.replace(/\/api\/?$/, '');
+
+function apiBaseUrl(): string {
+  if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    return `${window.location.protocol}//${window.location.hostname}:8001/api`;
+  }
+  return API_URL;
+}
+
+function apiRootUrl(): string { return apiBaseUrl().replace(/\/api\/?$/, ''); }
 
 export class ApiError extends Error {
   constructor(message: string, public readonly status = 0, public readonly errors: Record<string, string[]> = {}) { super(message); this.name = 'ApiError'; }
@@ -8,7 +16,7 @@ export class ApiError extends Error {
 async function ensureCsrf() {
   if (typeof document === 'undefined') return;
   try {
-    const response = await fetch(`${API_ROOT}/sanctum/csrf-cookie`, { credentials: 'include', headers: { Accept: 'application/json' } });
+    const response = await fetch(`${apiRootUrl()}/sanctum/csrf-cookie`, { credentials: 'include', headers: { Accept: 'application/json' } });
     if (!response.ok) throw new ApiError('Unable to initialize secure session protection.', response.status);
   } catch (error) {
     if (error instanceof ApiError) throw error;
@@ -16,16 +24,27 @@ async function ensureCsrf() {
   }
 }
 
+function xsrfToken(): string {
+  if (typeof document === 'undefined') return '';
+  const value = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/)?.[1] ?? '';
+  try { return decodeURIComponent(value); } catch { return value; }
+}
+
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (init.method && init.method !== 'GET') await ensureCsrf();
-  const csrf = typeof document !== 'undefined' ? decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '') : '';
   const isFormData = typeof FormData !== 'undefined' && init.body instanceof FormData;
+  const send = () => fetch(`${apiBaseUrl()}${path}`, { ...init, credentials: 'include', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', ...(isFormData ? {} : { 'Content-Type': 'application/json' }), ...(xsrfToken() ? { 'X-XSRF-TOKEN': xsrfToken() } : {}), ...(init.headers ?? {}) } });
   let response: Response;
-  try {
-    response = await fetch(`${API_URL}${path}`, { ...init, credentials: 'include', headers: { Accept: 'application/json', ...(isFormData ? {} : { 'Content-Type': 'application/json' }), ...(csrf ? { 'X-XSRF-TOKEN': csrf } : {}), ...(init.headers ?? {}) } });
-  } catch (error) {
+  try { response = await send(); } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new ApiError('The church API is unreachable. Check that Laravel is running and the API URL is correct.');
+  }
+  if (response.status === 419 && init.method && init.method !== 'GET') {
+    await ensureCsrf();
+    try { response = await send(); } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') throw error;
+      throw new ApiError('The church API is unreachable. Check that Laravel is running and the API URL is correct.');
+    }
   }
   const body = response.status === 204 ? {} : await response.json().catch(() => ({}));
   if (!response.ok) {
