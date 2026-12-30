@@ -362,6 +362,7 @@ Route::prefix('v1/public')->middleware('throttle:20,1')->group(function () {
     Route::get('/announcements/{slug}', [\App\Http\Controllers\PublicController::class, 'announcement']);
     Route::get('/news', [\App\Http\Controllers\PublicController::class, 'news']);
     Route::get('/news/{slug}', [\App\Http\Controllers\PublicController::class, 'newsArticle']);
+    Route::get('/news-categories', [\App\Http\Controllers\PublicController::class, 'newsCategories']);
     Route::get('/events', [\App\Http\Controllers\PublicController::class, 'events']);
     Route::get('/events/{slug}', [\App\Http\Controllers\PublicController::class, 'event']);
     Route::get('/event-categories', [\App\Http\Controllers\PublicController::class, 'eventCategories']);
@@ -390,6 +391,9 @@ Route::prefix('v1/public')->middleware('throttle:30,1')->group(function () {
     Route::get('/pages/{slug}', [\App\Http\Controllers\WebsiteManagementController::class, 'publicPage']);
     Route::get('/ministries', [\App\Http\Controllers\WebsiteManagementController::class, 'publicMinistries']);
     Route::get('/ministries/{slug}', [\App\Http\Controllers\WebsiteManagementController::class, 'publicMinistry']);
+    Route::get('/ministries/{slug}/events', [\App\Http\Controllers\WebsiteManagementController::class, 'publicMinistryEvents']);
+    Route::get('/ministries/{slug}/leaders', [\App\Http\Controllers\WebsiteManagementController::class, 'publicMinistryLeaders']);
+    Route::post('/ministries/{slug}/interest', [\App\Http\Controllers\WebsiteManagementController::class, 'publicMinistryInterest']);
     Route::post('/visit-requests', [\App\Http\Controllers\WebsiteManagementController::class, 'storeVisitRequest']);
 });
 
@@ -612,8 +616,12 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/fel
 
 // Phase 11 gallery API. Public responses expose approved metadata only; originals remain private.
 Route::prefix('v1/public/gallery')->middleware('throttle:30,1')->group(function () {
+    Route::get('/', [\App\Http\Controllers\PublicController::class, 'gallery']);
     Route::get('/albums', [\App\Http\Controllers\GalleryManagementController::class, 'publicAlbums']);
     Route::get('/albums/{slug}', [\App\Http\Controllers\GalleryManagementController::class, 'publicAlbum']);
+    Route::get('/photos/{photo}', [\App\Http\Controllers\PublicController::class, 'galleryPhoto']);
+    Route::get('/videos', [\App\Http\Controllers\PublicController::class, 'galleryVideos']);
+    Route::get('/videos/{slug}', [\App\Http\Controllers\PublicController::class, 'galleryVideo']);
     Route::get('/featured', [\App\Http\Controllers\GalleryManagementController::class, 'featured']);
     Route::get('/categories', [\App\Http\Controllers\GalleryManagementController::class, 'publicCategories']);
     Route::get('/media/{media}', [\App\Http\Controllers\GalleryManagementController::class, 'publicMedia']);

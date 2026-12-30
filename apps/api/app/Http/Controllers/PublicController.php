@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class PublicController extends Controller
 {
@@ -24,6 +25,29 @@ class PublicController extends Controller
     public function fellowship(string $slug) { return $this->item(DB::table('fellowships')->select(['id','name','myanmar_name','slug','description','mission','vision','meeting_day','meeting_location','cover_url','status'])->where('slug', $slug)->where('is_public', true)->where('status', 'active')); }
     public function albums(Request $request) { return app(GalleryManagementController::class)->publicAlbums($request); }
     public function album(string $slug) { return app(GalleryManagementController::class)->publicAlbum($slug); }
+    public function gallery(Request $request) {
+        return response()->json(['data' => [
+            'featured_albums' => app(GalleryManagementController::class)->featured($request)->getData(true)['data'] ?? [],
+            'latest_albums' => app(GalleryManagementController::class)->publicAlbums($request)->getData(true)['data'] ?? [],
+            'categories' => DB::table('gallery_categories')->where('status', 'active')->orderBy('display_order')->get(),
+        ]]);
+    }
+    public function galleryPhoto(int $photo) {
+        $row = DB::table('gallery_album_photos')->join('photo_albums', 'photo_albums.id', '=', 'gallery_album_photos.album_id')->leftJoin('media_assets', 'media_assets.id', '=', 'gallery_album_photos.media_asset_id')->where('gallery_album_photos.id', $photo)->where('gallery_album_photos.approval_status', 'approved')->where('gallery_album_photos.visibility', 'public_approved')->whereNull('gallery_album_photos.archived_at')->where('photo_albums.publication_status', 'published')->where('photo_albums.visibility', 'public_approved')->select(['gallery_album_photos.id','gallery_album_photos.caption','gallery_album_photos.caption_my','gallery_album_photos.alt_text','gallery_album_photos.alt_text_my','photo_albums.title as album_title','photo_albums.slug as album_slug','media_assets.id as media_id'])->first();
+        abort_unless($row, 404, 'Public photo not found.');
+        return response()->json(['data' => $row, 'media_url' => url('/api/v1/public/gallery/media/'.$row->media_id)]);
+    }
+    public function galleryVideos(Request $request) {
+        $query = DB::table('sermons')->where('sermons.is_public', true)->where('sermons.status', 'published')->where(function ($q) { $q->whereNotNull('sermons.video_url')->orWhereExists(fn ($x) => $x->select(DB::raw(1))->from('sermon_media')->whereColumn('sermon_media.sermon_id', 'sermons.id')->where('sermon_media.media_type', 'video')->where('sermon_media.visibility', 'public')); })->select(['sermons.id','sermons.slug','sermons.title','sermons.title_my','sermons.description','sermons.thumbnail_url','sermons.video_url','sermons.preached_on','sermons.published_at'])->latest('sermons.published_at');
+        if ($request->filled('search')) $query->where('sermons.title', 'ilike', '%'.$request->string('search').'%');
+        return $this->collection($query, $request);
+    }
+    public function galleryVideo(string $slug) {
+        $row = DB::table('sermons')->where('slug', $slug)->where('is_public', true)->where('status', 'published')->where(function ($q) { $q->whereNotNull('video_url')->orWhereExists(fn ($x) => $x->select(DB::raw(1))->from('sermon_media')->whereColumn('sermon_media.sermon_id', 'sermons.id')->where('sermon_media.media_type', 'video')->where('sermon_media.visibility', 'public')); })->first();
+        abort_unless($row, 404, 'Public video not found.');
+        return response()->json(['data' => $row, 'media' => DB::table('sermon_media')->where('sermon_id', $row->id)->where('media_type', 'video')->where('visibility', 'public')->get()]);
+    }
+    public function newsCategories() { return response()->json(['data' => DB::table('announcement_categories')->where('status', 'active')->orderBy('display_order')->get(['id','name','myanmar_name','slug','description','color'])]); }
     public function sermons(Request $request) { return app(SermonManagementController::class)->publicSermons($request); }
     public function sermon(string $slug) { return app(SermonManagementController::class)->publicSermon($slug); }
     public function bulletins(Request $request) { $query = DB::table('church_bulletins')->where('status', 'published')->whereNotNull('published_at')->when($request->filled('search'), fn ($q) => $q->where('title', 'ilike', '%'.$request->string('search').'%'))->orderByDesc('service_date')->select(['id', 'reference', 'title', 'service_date', 'published_at', 'content']); return $this->collection($query, $request); }

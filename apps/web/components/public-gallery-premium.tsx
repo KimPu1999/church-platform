@@ -14,13 +14,13 @@ type Photo = { id: number; caption?: string | null; alt_text?: string | null; me
 const mediaUrl = (id?: number | null) => id ? `${API_URL}/v1/public/gallery/media/${id}` : '';
 const dateText = (value?: string | null) => value ? new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date(value)) : 'Date to be announced';
 
-export function PublicGalleryPage() {
+export function PublicGalleryPage({ initialCategory, initialYear }: { initialCategory?: string; initialYear?: string } = {}) {
   const [albums, setAlbums] = useState<Album[]>([]);
   const [featured, setFeatured] = useState<Album[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
-  const [year, setYear] = useState('');
+  const [year, setYear] = useState(initialYear ?? '');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -38,13 +38,14 @@ export function PublicGalleryPage() {
       const params = new URLSearchParams({ per_page: '50' });
       if (search.trim()) params.set('search', search.trim());
       if (category) params.set('category_id', category);
+      if (initialCategory) params.set('category_slug', initialCategory);
       if (/^\d{4}$/.test(year)) params.set('year', year);
       void apiFetch<{ data: { data?: Album[] } }>(`/v1/public/gallery/albums?${params}`)
         .then(response => { setAlbums(response.data?.data ?? []); setError(''); })
         .catch(() => setError('The gallery is temporarily unavailable. Please try again later.'));
     }, 220);
     return () => window.clearTimeout(timer);
-  }, [category, search, year]);
+  }, [category, initialCategory, search, year]);
 
   const visibleFeatured = useMemo(() => featured.filter(item => !search && !category && !year).slice(0, 3), [category, featured, search, year]);
   return <PublicShell>
