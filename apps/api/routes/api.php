@@ -432,6 +432,7 @@ Route::prefix('v1/public/gallery')->middleware('throttle:30,1')->group(function 
     Route::get('/albums', [\App\Http\Controllers\GalleryManagementController::class, 'publicAlbums']);
     Route::get('/albums/{slug}', [\App\Http\Controllers\GalleryManagementController::class, 'publicAlbum']);
     Route::get('/featured', [\App\Http\Controllers\GalleryManagementController::class, 'featured']);
+    Route::get('/categories', [\App\Http\Controllers\GalleryManagementController::class, 'publicCategories']);
     Route::get('/media/{media}', [\App\Http\Controllers\GalleryManagementController::class, 'publicMedia']);
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/gallery')->group(function () {

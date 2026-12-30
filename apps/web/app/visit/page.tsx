@@ -1,3 +1,3 @@
-import { VisitPage } from '@/components/public-cms';
+import { VisitPublicPage } from '@/components/public-community';
 export const metadata = { title: 'Plan Your Visit' };
-export default function Page() { return <VisitPage />; }
+export default function Page() { return <VisitPublicPage />; }

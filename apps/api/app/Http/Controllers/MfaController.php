@@ -17,7 +17,7 @@ class MfaController extends Controller
         $secret = $this->base32(random_bytes(20));
         $request->user()->forceFill(['mfa_secret' => Crypt::encryptString($secret), 'mfa_confirmed_at' => null, 'mfa_recovery_codes' => null, 'mfa_last_used_step' => null])->save();
         DB::table('security_events')->insert(['actor_id' => $request->user()->id, 'target_user_id' => $request->user()->id, 'event' => 'mfa.enrollment_started', 'ip_address' => $request->ip(), 'created_at' => now()]);
-        return response()->json(['secret' => $secret, 'otpauth_uri' => 'otpauth://totp/Grace%20Community:'.rawurlencode($request->user()->email).'?secret='.$secret.'&issuer=Grace%20Community']);
+        return response()->json(['secret' => $secret, 'otpauth_uri' => 'otpauth://totp/Yangon%20Baptist%20Church:'.rawurlencode($request->user()->email).'?secret='.$secret.'&issuer=Yangon%20Baptist%20Church']);
     }
 
     public function confirm(Request $request)
