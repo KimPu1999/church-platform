@@ -110,6 +110,7 @@ Route::prefix('v1/public/governance')->middleware('throttle:30,1')->group(functi
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/governance')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\GovernanceManagementController::class, 'dashboard']);
+    Route::get('/overview', [\App\Http\Controllers\GovernanceManagementController::class, 'dashboard']);
     Route::get('/bodies', [\App\Http\Controllers\GovernanceManagementController::class, 'bodies']);
     Route::post('/bodies', [\App\Http\Controllers\GovernanceManagementController::class, 'storeBody']);
     Route::get('/members', [\App\Http\Controllers\GovernanceManagementController::class, 'members']);
@@ -159,6 +160,32 @@ Route::prefix('v1/mobile/auth')->middleware('throttle:10,1')->group(function () 
 Route::middleware('auth:sanctum')->prefix('v1/mobile/auth')->group(function () {
     Route::get('/me', [\App\Http\Controllers\MobileAuthController::class, 'me']);
     Route::post('/logout', [\App\Http\Controllers\MobileAuthController::class, 'logout']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin')->group(function () {
+    Route::get('/safeguarding/dashboard', [\App\Http\Controllers\SafeguardingWelfareController::class, 'safeguardingDashboard']);
+    Route::get('/safeguarding/guardians', [\App\Http\Controllers\SafeguardingWelfareController::class, 'guardianAuthorizations']);
+    Route::post('/safeguarding/guardians', [\App\Http\Controllers\SafeguardingWelfareController::class, 'storeGuardianAuthorization']);
+    Route::post('/safeguarding/guardians/{id}/{action}', [\App\Http\Controllers\SafeguardingWelfareController::class, 'authorizationAction']);
+    Route::get('/safeguarding/incidents', [\App\Http\Controllers\SafeguardingWelfareController::class, 'incidents']);
+    Route::post('/safeguarding/incidents', [\App\Http\Controllers\SafeguardingWelfareController::class, 'storeIncident']);
+    Route::get('/safeguarding/cases', [\App\Http\Controllers\SafeguardingWelfareController::class, 'cases']);
+    Route::post('/safeguarding/cases', [\App\Http\Controllers\SafeguardingWelfareController::class, 'storeCase']);
+    Route::get('/safeguarding/training', [\App\Http\Controllers\SafeguardingWelfareController::class, 'training']);
+    Route::post('/safeguarding/training', [\App\Http\Controllers\SafeguardingWelfareController::class, 'storeTraining']);
+    Route::get('/safeguarding/screening', [\App\Http\Controllers\SafeguardingWelfareController::class, 'screening']);
+    Route::get('/safeguarding/inspections', [\App\Http\Controllers\SafeguardingWelfareController::class, 'safetyInspections']);
+    Route::post('/safeguarding/inspections', [\App\Http\Controllers\SafeguardingWelfareController::class, 'storeSafetyInspection']);
+    Route::get('/welfare/dashboard', [\App\Http\Controllers\SafeguardingWelfareController::class, 'welfareDashboard']);
+    Route::get('/welfare/requests', [\App\Http\Controllers\SafeguardingWelfareController::class, 'welfareRequests']);
+    Route::post('/welfare/requests', [\App\Http\Controllers\SafeguardingWelfareController::class, 'storeWelfareRequest']);
+    Route::get('/welfare/cases', [\App\Http\Controllers\SafeguardingWelfareController::class, 'welfareCases']);
+    Route::post('/welfare/approvals/{id}/decision', [\App\Http\Controllers\SafeguardingWelfareController::class, 'welfareDecision']);
+    Route::post('/welfare/fulfillments', [\App\Http\Controllers\SafeguardingWelfareController::class, 'fulfill']);
+    Route::get('/welfare/follow-ups', [\App\Http\Controllers\SafeguardingWelfareController::class, 'followUps']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/welfare')->group(function () {
+    Route::get('/requests', [\App\Http\Controllers\SafeguardingWelfareController::class, 'memberRequests']);
+    Route::post('/requests', [\App\Http\Controllers\SafeguardingWelfareController::class, 'storeMemberRequest']);
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin')->group(function () {
     Route::get('/production/dashboard', [\App\Http\Controllers\ProductionSignageCampusController::class, 'productionDashboard']);
@@ -585,6 +612,8 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::get('/reports', [\App\Http\Controllers\FinanceManagementController::class, 'reports']);
     Route::get('/settings', [\App\Http\Controllers\FinanceManagementController::class, 'settings']);
     Route::patch('/settings', [\App\Http\Controllers\FinanceManagementController::class, 'updateSettings']);
+    Route::get('/approvals', [\App\Http\Controllers\FinanceManagementController::class, 'approvals']);
+    Route::post('/approvals/{id}/decision', [\App\Http\Controllers\FinanceManagementController::class, 'decideApproval']);
     Route::post('/years', [\App\Http\Controllers\FinanceManagementController::class, 'storeYear']);
     Route::post('/years/{year}/close', [\App\Http\Controllers\FinanceManagementController::class, 'closeYear']);
     Route::post('/accounts', [\App\Http\Controllers\FinanceManagementController::class, 'storeAccount']);
@@ -596,6 +625,7 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/education')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\EducationManagementController::class, 'dashboard']);
+    Route::get('/overview', [\App\Http\Controllers\EducationManagementController::class, 'dashboard']);
     Route::get('/departments', [\App\Http\Controllers\EducationManagementController::class, 'departments']);
     Route::post('/departments', [\App\Http\Controllers\EducationManagementController::class, 'storeDepartment']);
     Route::patch('/departments/{department}', [\App\Http\Controllers\EducationManagementController::class, 'updateDepartment']);
@@ -671,6 +701,7 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
 Route::get('/v1/health', [\App\Http\Controllers\SystemHealthController::class, 'publicHealth'])->middleware('throttle:30,1');
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin')->group(function () {
     Route::get('/ministries/overview', [\App\Http\Controllers\MinistryManagementController::class, 'overview']);
+    Route::get('/ministries/dashboard', [\App\Http\Controllers\MinistryManagementController::class, 'overview']);
     Route::get('/ministries/categories', [\App\Http\Controllers\MinistryManagementController::class, 'categories']);
     Route::get('/ministries', [\App\Http\Controllers\MinistryManagementController::class, 'index']);
     Route::post('/ministries', [\App\Http\Controllers\MinistryManagementController::class, 'store']);
@@ -688,6 +719,8 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/min
 // Steps 25–30 core workspaces: HR, CRM, archives, worship and analytics.
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin')->group(function () {
     Route::get('/hr/dashboard', [\App\Http\Controllers\Step2530Controller::class, 'hr']);
+    Route::get('/hr/overview', [\App\Http\Controllers\Step2530Controller::class, 'hr']);
+    Route::get('/hr/staff', [\App\Http\Controllers\Step2530Controller::class, 'staff']);
     Route::post('/hr/staff', [\App\Http\Controllers\Step2530Controller::class, 'storeStaff']);
     Route::get('/crm/dashboard', [\App\Http\Controllers\Step2530Controller::class, 'crm']);
     Route::post('/crm/visitors', [\App\Http\Controllers\Step2530Controller::class, 'storeVisitor']);
