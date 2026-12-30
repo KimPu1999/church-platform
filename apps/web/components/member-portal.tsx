@@ -8,6 +8,7 @@ import { apiFetch, ApiError } from '@/lib/api';
 import { AuthGuard, useAuth } from '@/components/auth';
 import { Button, Card } from '@/components/ui';
 import { BrandMark } from '@/components/branding';
+import { MemberDashboardReference, MemberPortalReferenceShell } from '@/components/member-dashboard-reference';
 
 const links = [
   ['Dashboard', '/member/dashboard', LayoutDashboard], ['Profile', '/member/profile', UserRound], ['Family', '/member/family', HeartHandshake],
@@ -32,7 +33,7 @@ export function MemberPortalShell({ children }: { children: React.ReactNode }) {
   </div>;
 }
 
-export function MemberLayout({ children }: { children: React.ReactNode }) { return <AuthGuard roles={['church_member', 'fellowship_leader']}><MemberPortalShell>{children}</MemberPortalShell></AuthGuard>; }
+export function MemberLayout({ children }: { children: React.ReactNode }) { return <AuthGuard roles={['church_member', 'fellowship_leader']}><MemberPortalReferenceShell>{children}</MemberPortalReferenceShell></AuthGuard>; }
 
 function PageTitle({ title, description }: { title: string; description?: string }) { return <div className="mb-6"><p className="text-xs font-bold uppercase tracking-[.2em] text-ybc-gold">Member portal</p><h1 className="mt-2 font-serif text-3xl font-bold text-ybc-burgundy dark:text-white">{title}</h1>{description && <p className="mt-2 text-sm text-slate-500">{description}</p>}</div>; }
 function ErrorBox({ error }: { error: string }) { return <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>; }

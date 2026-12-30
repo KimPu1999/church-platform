@@ -9,6 +9,7 @@ use App\Models\Sermon;
 use App\Services\MemberAccountResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class MemberPortalController extends Controller
@@ -23,6 +24,7 @@ class MemberPortalController extends Controller
             'recent_announcements' => Announcement::whereNull('archived_at')->where('publication_status', 'published')->whereIn('audience_type', ['public', 'church_members'])->latest('published_at')->limit(5)->get(),
             'recent_sermons' => Sermon::whereIn('visibility', ['public', 'church_members'])->whereIn('status', ['published', 'approved'])->latest('preached_on')->limit(5)->get(),
             'attendance_summary' => $this->attendanceSummary($member),
+            'prayer_requests_count' => Schema::hasTable('prayer_requests') ? DB::table('prayer_requests')->where('submitted_by', $request->user()->id)->whereNull('archived_at')->count() : 0,
             'unread_notifications' => DB::table('notifications')->where('user_id', $request->user()->id)->whereNull('read_at')->count(),
         ]]);
     }
@@ -120,6 +122,7 @@ class MemberPortalController extends Controller
     private function attendanceSummary(Member $member): array
     {
         $query = DB::table('attendance')->where('member_id', $member->id);
-        return ['total' => (clone $query)->count(), 'present' => (clone $query)->whereIn('status', ['present', 'checked_in'])->count(), 'recent' => (clone $query)->latest()->limit(5)->get()];
+        $series = Schema::hasTable('events') ? DB::table('attendance')->join('events', 'events.id', '=', 'attendance.event_id')->where('attendance.member_id', $member->id)->where('events.starts_at', '>=', now()->subMonths(5)->startOfMonth())->selectRaw("DATE_TRUNC('month', events.starts_at) as month, COUNT(*) as total, COUNT(*) FILTER (WHERE attendance.status IN ('present', 'checked_in')) as present")->groupByRaw("DATE_TRUNC('month', events.starts_at)")->orderBy('month')->get() : collect();
+        return ['total' => (clone $query)->count(), 'present' => (clone $query)->whereIn('status', ['present', 'checked_in'])->count(), 'recent' => (clone $query)->latest()->limit(5)->get(), 'series' => $series];
     }
 }
