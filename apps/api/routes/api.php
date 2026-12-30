@@ -256,6 +256,8 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/fel
 Route::prefix('v1/public')->middleware('throttle:20,1')->group(function () {
     Route::get('/sermons', [\App\Http\Controllers\SermonManagementController::class, 'publicSermons']);
     Route::get('/sermons/{slug}', [\App\Http\Controllers\SermonManagementController::class, 'publicSermon']);
+    Route::get('/sermon-series', [\App\Http\Controllers\SermonManagementController::class, 'publicSeries']);
+    Route::get('/sermon-series/{slug}', [\App\Http\Controllers\SermonManagementController::class, 'publicSeries']);
     Route::post('/prayer-requests', [\App\Http\Controllers\PrayerRequestManagementController::class, 'publicStore']);
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin')->group(function () {
@@ -434,6 +436,7 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->group(function
         Route::get('/events', [\App\Http\Controllers\MemberPortalController::class, 'events']);
         Route::post('/events/{event}/register', [\App\Http\Controllers\MemberPortalController::class, 'registerEvent']);
         Route::get('/sermons', [\App\Http\Controllers\MemberPortalController::class, 'sermons']);
+    Route::get('/search', [\App\Http\Controllers\MemberPortalController::class, 'search']);
         Route::get('/support', [\App\Http\Controllers\MemberPortalController::class, 'support']);
         Route::post('/support', [\App\Http\Controllers\MemberPortalController::class, 'storeSupport']);
     });

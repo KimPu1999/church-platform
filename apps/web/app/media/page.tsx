@@ -1,1 +1,1 @@
-import { MediaDashboard } from '@/components/media-management'; export const metadata={title:'Media | YBC Admin Dashboardistration'}; export default function Page(){return <MediaDashboard/>;}
+import { MediaControlCenter } from '@/components/media-control-center'; export const metadata={title:'Media & Livestream Control Center | YBC Admin Dashboard'}; export default function Page(){return <MediaControlCenter/>;}

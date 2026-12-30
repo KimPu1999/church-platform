@@ -166,6 +166,26 @@ class MemberPortalController extends Controller
         return response()->json(['data' => Sermon::whereIn('visibility', ['public', 'church_members'])->whereIn('status', ['published', 'approved'])->latest('preached_on')->paginate(min($request->integer('per_page', 20), 50))]);
     }
 
+    public function search(Request $request)
+    {
+        $term = trim($request->validate(['q' => 'required|string|min:2|max:80'])['q']);
+        $like = '%'.$term.'%';
+
+        return response()->json(['data' => [
+            'announcements' => Announcement::whereNull('archived_at')->where('publication_status', 'published')
+                ->whereIn('audience_type', ['public', 'church_members'])
+                ->where(fn ($query) => $query->where('title', 'ilike', $like)->orWhere('excerpt', 'ilike', $like))
+                ->latest('published_at')->limit(5)->get(['id', 'title', 'excerpt', 'published_at']),
+            'events' => Event::where('starts_at', '>=', now())->whereIn('visibility', ['public', 'church_members'])
+                ->whereIn('status', ['published', 'approved'])
+                ->where(fn ($query) => $query->where('title', 'ilike', $like)->orWhere('description', 'ilike', $like)->orWhere('location', 'ilike', $like))
+                ->orderBy('starts_at')->limit(5)->get(['id', 'title', 'starts_at', 'location']),
+            'sermons' => Sermon::whereIn('visibility', ['public', 'church_members'])->whereIn('status', ['published', 'approved'])
+                ->where(fn ($query) => $query->where('title', 'ilike', $like)->orWhere('speaker', 'ilike', $like)->orWhere('scripture_reference', 'ilike', $like))
+                ->latest('preached_on')->limit(5)->get(['id', 'title', 'speaker', 'preached_on']),
+        ]]);
+    }
+
     public function support(Request $request) { return response()->json(['data' => DB::table('support_requests')->where('user_id', $request->user()->id)->latest()->paginate(20)]); }
 
     public function storeSupport(Request $request)

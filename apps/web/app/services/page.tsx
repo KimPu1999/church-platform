@@ -1,3 +1,3 @@
-import { ServicesPage } from '@/components/public-cms';
+import { WorshipExperience } from '@/components/worship-experience';
 export const metadata = { title: 'Services' };
-export default function Page() { return <ServicesPage />; }
+export default function Page() { return <WorshipExperience />; }

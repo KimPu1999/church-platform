@@ -1,1 +1,3 @@
-import Link from 'next/link'; import { PageBanner, PublicShell } from '@/components/site'; export const metadata={title:'Sermon Series'}; export default function Page(){return <PublicShell><PageBanner eyebrow="Sermon library" title="Sermon series" description="Browse approved teaching series from Yangon Baptist Church."/><main className="mx-auto max-w-5xl px-5 py-16 lg:px-8"><p className="text-center text-slate-500">Published sermon series will appear here.</p><Link href="/sermons" className="mx-auto mt-6 block w-fit text-sm font-bold text-ybc-gold">Browse sermons →</Link></main></PublicShell>;}
+import { SermonSeriesPublicPage } from '@/components/sermon-series-public';
+export const metadata = { title: 'Sermon Series' };
+export default function Page() { return <SermonSeriesPublicPage />; }

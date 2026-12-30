@@ -13,12 +13,12 @@ import { BrandMark, useBranding } from '@/components/branding';
 type NavItem = { label: string; my: string; href: string; children?: readonly (readonly [string, string])[] };
 const navigation: readonly NavItem[] = [
   { label: 'Home', my: 'ပင်မစာမျက်နှာ', href: '/' },
-  { label: 'About Us', my: 'အသင်းတော်အကြောင်း', href: '/about', children: [['Our Church', '/about'], ['Leadership', '/leadership']] },
-  { label: 'Worship', my: 'ဝတ်ပြုခြင်း', href: '/services', children: [['Worship Services', '/services'], ['Visit Us', '/visit']] },
+  { label: 'About Us', my: 'အသင်းတော်အကြောင်း', href: '/about', children: [['Our Church', '/about'], ['Church History', '/about/history'], ['Our Beliefs', '/about/beliefs'], ['Leadership', '/leadership']] },
+  { label: 'Worship', my: 'ဝတ်ပြုခြင်း', href: '/worship', children: [['Worship Services', '/services'], ['Watch Live', '/watch-live'], ['Sermon Library', '/sermons'], ['Visit Us', '/visit']] },
   { label: 'Ministries', my: 'ဓမ္မအမှုများ', href: '/ministries', children: [['Ministries', '/ministries'], ['Fellowships', '/fellowships']] },
   { label: 'Events', my: 'ပွဲများ', href: '/events' },
   { label: 'Sermons', my: 'တရားဒေသနာများ', href: '/sermons' },
-  { label: 'Resources', my: 'အရင်းအမြစ်များ', href: '/library', children: [['Library', '/library'], ['Media Library', '/media/library']] },
+  { label: 'Resources', my: 'အရင်းအမြစ်များ', href: '/library', children: [['Library', '/library'], ['Sermon Series', '/sermon-series'], ['Media Library', '/media/library']] },
   { label: 'Gallery', my: 'ဓာတ်ပုံပြခန်း', href: '/gallery' },
   { label: 'Contact', my: 'ဆက်သွယ်ရန်', href: '/contact' },
 ] as const;

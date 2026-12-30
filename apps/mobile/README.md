@@ -12,8 +12,8 @@ Install Flutter, then run:
 
 For an Android emulator use the host address supported by that emulator, commonly http://10.0.2.2:8001/api. Never place provider credentials or Laravel secrets in the app.
 
-The app uses /api/v1/mobile/auth/login and /api/v1/mobile/auth/mfa for bearer-token authentication. It reads public announcements, events and sermons from the existing Laravel APIs. Tokens are stored in platform preferences for this foundation; production release should use platform secure storage before publishing.
+The app uses `/api/v1/mobile/auth/login` and `/api/v1/mobile/auth/mfa` for bearer-token authentication, then loads the authenticated member dashboard from `/api/v1/member/dashboard`, profile from `/api/v1/member/profile`, and member-visible events and announcements. Tokens are stored in `shared_preferences` for this foundation; production release must use platform secure storage before publishing.
 
 ## Current scope
 
-The mobile foundation includes YBC branding, login, MFA challenge input, token logout, public announcements/events/sermons and refresh/network error handling. QR attendance, push-provider registration and native audio/video background playback require Flutter SDK/device verification and provider configuration. No live stream is fabricated; playback is shown only when the Laravel media API returns a configured public URL.
+The mobile foundation includes YBC branding, member login, MFA challenge input, authenticated dashboard/profile, events, announcements, logout and refresh/network error handling. An unlinked account shows an actionable church-office message. Biometric login, QR attendance, push-provider registration, native audio/video background playback and live-stream controls require additional Flutter packages, device verification and provider configuration; they are not claimed as implemented here. No live stream or member statistic is fabricated.

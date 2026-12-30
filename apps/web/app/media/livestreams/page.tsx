@@ -1,1 +1,1 @@
-import { MediaPlaceholder } from '@/components/media-management'; export default function Page(){return <MediaPlaceholder title="Livestreams"/>;}
+import { LivestreamWorkspace } from '@/components/media-control-center'; export default function Page(){return <LivestreamWorkspace/>;}
