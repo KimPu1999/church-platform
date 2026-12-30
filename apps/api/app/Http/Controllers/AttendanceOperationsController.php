@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Member;
+use App\Services\MemberAccountResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -97,7 +98,7 @@ class AttendanceOperationsController extends Controller
 
     public function digitalId(Request $request)
     {
-        $member = $request->user()->member;
+        $member = app(MemberAccountResolver::class)->resolve($request->user());
         abort_unless($member, 404, 'No linked member profile.');
         $row = DB::table('attendance_digital_ids')->where('member_id', $member->id)->where('status', 'active')->where(function ($q) { $q->whereNull('expires_at')->orWhere('expires_at', '>', now()); })->latest()->first();
         if (!$row) {
@@ -110,7 +111,7 @@ class AttendanceOperationsController extends Controller
 
     public function rotateDigitalId(Request $request)
     {
-        $member = $request->user()->member;
+        $member = app(MemberAccountResolver::class)->resolve($request->user());
         abort_unless($member, 404, 'No linked member profile.');
         DB::table('attendance_digital_ids')->where('member_id', $member->id)->where('status', 'active')->update(['status' => 'revoked', 'revoked_at' => now(), 'updated_at' => now()]);
         return $this->digitalId($request);
@@ -172,7 +173,7 @@ class AttendanceOperationsController extends Controller
 
     public function memberAttendance(Request $request)
     {
-        $member = $request->user()->member;
+        $member = app(MemberAccountResolver::class)->resolve($request->user());
         abort_unless($member, 404, 'No linked member profile.');
         $rows = DB::table('attendance_records')->join('attendance_sessions', 'attendance_sessions.id', '=', 'attendance_records.attendance_session_id')->join('attendance_types', 'attendance_types.id', '=', 'attendance_sessions.attendance_type_id')->where('attendance_records.member_id', $member->id)->select('attendance_records.status', 'attendance_records.check_in_at', 'attendance_sessions.session_name', 'attendance_sessions.session_date', 'attendance_types.name as service_type')->latest('attendance_sessions.session_date')->paginate(30);
         return response()->json(['data' => $rows]);

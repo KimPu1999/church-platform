@@ -1,1 +1,1 @@
-import { FinancePlaceholder } from '@/components/finance-management'; export default function Page() { return <FinancePlaceholder title="Financial reports" />; }
+import { FinanceReportsPage } from '@/components/attendance-finance-workspaces'; export default function Page() { return <FinanceReportsPage />; }

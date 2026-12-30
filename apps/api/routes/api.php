@@ -28,6 +28,7 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::post('/follow-ups', [\App\Http\Controllers\AttendanceOperationsController::class, 'storeFollowUp']);
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/attendance')->group(function () {
+    Route::get('/', [\App\Http\Controllers\AttendanceOperationsController::class, 'memberAttendance']);
     Route::get('/digital-id', [\App\Http\Controllers\AttendanceOperationsController::class, 'digitalId']);
     Route::post('/digital-id/rotate', [\App\Http\Controllers\AttendanceOperationsController::class, 'rotateDigitalId']);
     Route::get('/history', [\App\Http\Controllers\AttendanceOperationsController::class, 'memberAttendance']);

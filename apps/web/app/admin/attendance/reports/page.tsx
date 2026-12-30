@@ -1,1 +1,1 @@
-import AttendancePlaceholder from '@/components/attendance-placeholder'; export default function Page(){return <AttendancePlaceholder title="Attendance reports" description="Generate authorized daily, monthly, annual, fellowship and coverage summaries from actual session records."/>}
+import { AttendanceReportsPage } from '@/components/attendance-finance-workspaces'; export default function Page(){return <AttendanceReportsPage/>}
