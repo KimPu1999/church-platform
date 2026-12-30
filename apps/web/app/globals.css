@@ -7,4 +7,11 @@
 * { border-color: #e7e1d5; }
 html { scroll-behavior: smooth; }
 body { min-width: 320px; overflow-x: hidden; background-color: rgb(var(--ybc-background)); color: rgb(var(--ybc-black)); @apply antialiased; }
+
+/* Keep shared YBC utility colors readable when a branded dark theme is active.
+   Branding values are loaded at runtime, so these selectors intentionally use
+   fixed accessible dark-surface text colors instead of relying on the light
+   token values. */
+.dark .text-ybc-muted { color: #AAB8CC !important; }
+.dark .text-ybc-black { color: #F8FAFC !important; }
 .dark body { background-color: rgb(var(--ybc-dark-background)); color: rgb(var(--ybc-white)); }
