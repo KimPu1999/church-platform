@@ -59,13 +59,13 @@ echo "Starting Laravel API at http://$api_host:$api_port"
 api_pid=$!
 
 for _ in {1..30}; do
-  if curl -fsS "http://$api_host:$api_port/api/v1/health" >/dev/null 2>&1; then
+  if curl -fsS "http://$api_host:$api_port/api/health" >/dev/null 2>&1; then
     break
   fi
   sleep 1
 done
 
-curl -fsS "http://$api_host:$api_port/api/v1/health" >/dev/null || {
+curl -fsS "http://$api_host:$api_port/api/health" >/dev/null || {
   echo "Laravel did not become healthy at http://$api_host:$api_port." >&2
   exit 1
 }

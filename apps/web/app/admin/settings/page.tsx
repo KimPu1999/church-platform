@@ -1,1 +1,1 @@
-import { ChurchSettingsPage } from '@/components/core-foundation-pages'; export default function Page(){return <ChurchSettingsPage/>;}
+import { SuperAdminSettingsPage } from '@/components/super-admin-settings'; export default function Page(){return <SuperAdminSettingsPage/>;}

@@ -11,7 +11,7 @@ class User extends Authenticatable implements \Illuminate\Contracts\Auth\MustVer
 {
     use HasApiTokens, Notifiable, MustVerifyEmailTrait;
 
-    protected $fillable = ['name', 'myanmar_name', 'email', 'phone', 'date_of_birth', 'gender', 'address', 'password', 'role', 'auth_role', 'account_status', 'member_id', 'church_id'];
+    protected $fillable = ['name', 'myanmar_name', 'email', 'phone', 'date_of_birth', 'gender', 'address', 'password', 'role', 'auth_role', 'account_status', 'member_id', 'church_id', 'mfa_last_used_step'];
     protected $hidden = ['password', 'remember_token', 'mfa_secret', 'mfa_recovery_codes'];
     protected $casts = ['password' => 'hashed', 'mfa_recovery_codes' => 'array', 'last_login_at' => 'datetime', 'suspended_at' => 'datetime', 'mfa_confirmed_at' => 'datetime'];
 

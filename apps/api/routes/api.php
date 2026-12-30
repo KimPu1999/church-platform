@@ -343,7 +343,7 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
 });
 
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->group(function () {
-    Route::prefix('v1/auth')->group(function () { Route::get('/me', [\App\Http\Controllers\AuthController::class, 'me']); Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout']); Route::post('/change-password', [\App\Http\Controllers\AuthController::class, 'changePassword']); Route::post('/email/resend', [\App\Http\Controllers\AuthController::class, 'resendVerification']); Route::post('/mfa/enable', [\App\Http\Controllers\MfaController::class, 'enable']); Route::post('/mfa/confirm', [\App\Http\Controllers\MfaController::class, 'confirm']); Route::post('/mfa/challenge', [\App\Http\Controllers\MfaController::class, 'challenge']); Route::post('/mfa/disable', [\App\Http\Controllers\MfaController::class, 'disable']); });
+    Route::prefix('v1/auth')->group(function () { Route::get('/me', [\App\Http\Controllers\AuthController::class, 'me']); Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout']); Route::post('/change-password', [\App\Http\Controllers\AuthController::class, 'changePassword']); Route::post('/email/resend', [\App\Http\Controllers\AuthController::class, 'resendVerification']); Route::post('/mfa/enable', [\App\Http\Controllers\MfaController::class, 'enable']); Route::post('/mfa/enroll', [\App\Http\Controllers\MfaController::class, 'enable']); Route::post('/mfa/confirm', [\App\Http\Controllers\MfaController::class, 'confirm']); Route::post('/mfa/recovery', [\App\Http\Controllers\MfaController::class, 'recoveryCodes']); Route::post('/mfa/disable', [\App\Http\Controllers\MfaController::class, 'disable']); });
     Route::prefix('v1/account')->group(function () { Route::get('/profile', [\App\Http\Controllers\AccountController::class, 'profile']); Route::patch('/profile', [\App\Http\Controllers\AccountController::class, 'updateProfile']); Route::get('/sessions', [\App\Http\Controllers\AccountController::class, 'sessions']); Route::delete('/sessions/{id}', [\App\Http\Controllers\AccountController::class, 'revokeSession']); });
     Route::prefix('v1/account/notifications')->group(function () { Route::get('/', [\App\Http\Controllers\NotificationController::class, 'index']); Route::patch('/{id}/read', [\App\Http\Controllers\NotificationController::class, 'read']); Route::patch('/read-all', [\App\Http\Controllers\NotificationController::class, 'readAll']); });
     Route::get('/v1/admin/dashboard', [\App\Http\Controllers\AdminDashboardController::class, 'overview'])->middleware(\App\Http\Middleware\PermissionMiddleware::class . ':reports.view');
@@ -360,6 +360,7 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->group(function
         Route::post('/invite/revoke', [\App\Http\Controllers\MemberPortalAccessController::class, 'revokeInvitation']);
     });
     Route::prefix('v1/admin')->middleware(PermissionMiddleware::class . ':users.view')->group(function () { Route::get('/users', [\App\Http\Controllers\AdminUserController::class, 'index']); Route::post('/users', [\App\Http\Controllers\AdminUserController::class, 'store']); Route::get('/users/{user}', [\App\Http\Controllers\AdminUserController::class, 'show']); Route::patch('/users/{user}', [\App\Http\Controllers\AdminUserController::class, 'update']); Route::post('/users/{user}/approve', [\App\Http\Controllers\AdminUserController::class, 'approve']); Route::post('/users/{user}/suspend', [\App\Http\Controllers\AdminUserController::class, 'suspend']); Route::post('/users/{user}/activate', [\App\Http\Controllers\AdminUserController::class, 'activate']); Route::get('/roles', [\App\Http\Controllers\AdminUserController::class, 'roles']); Route::get('/permissions', [\App\Http\Controllers\AdminUserController::class, 'permissions']); Route::get('/audit-logs', [\App\Http\Controllers\AdminUserController::class, 'auditLogs']); });
+    Route::prefix('v1/admin/security')->group(function () { Route::get('/policies', [\App\Http\Controllers\AdminSettingsController::class, 'policies']); Route::put('/policies', [\App\Http\Controllers\AdminSettingsController::class, 'updatePolicies']); Route::get('/audit-logs', [\App\Http\Controllers\AdminSettingsController::class, 'auditLogs']); });
     Route::apiResource('members', MemberController::class);
     Route::get('/v1/members/dashboard', [\App\Http\Controllers\MemberDashboardController::class, 'index']);
     Route::prefix('v1/member')->group(function () {
@@ -377,8 +378,9 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->group(function
         Route::patch('/{member}', [\App\Http\Controllers\CoreMemberController::class, 'update']);
     });
     Route::prefix('v1/admin/settings')->group(function () {
-        Route::get('/', [\App\Http\Controllers\ChurchSettingsController::class, 'show']);
-        Route::patch('/', [\App\Http\Controllers\ChurchSettingsController::class, 'update']);
+        Route::get('/', [\App\Http\Controllers\AdminSettingsController::class, 'settings']);
+        Route::put('/', [\App\Http\Controllers\AdminSettingsController::class, 'updateSettings']);
+        Route::patch('/', [\App\Http\Controllers\AdminSettingsController::class, 'updateSettings']);
     });
     Route::apiResource('announcements', AnnouncementController::class);
     Route::apiResource('fellowship-records', FellowshipRecordController::class)->except(['show']);

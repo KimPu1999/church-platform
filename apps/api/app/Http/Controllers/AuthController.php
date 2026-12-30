@@ -36,7 +36,16 @@ class AuthController extends Controller
         }
         if (!$user || !Hash::check($data['password'], $user->password)) { DB::table('security_events')->insert(['event' => 'auth.login_failed', 'ip_address' => $request->ip(), 'user_agent' => $request->userAgent(), 'metadata' => json_encode(['identifier' => $data['email']]), 'created_at' => now()]); throw ValidationException::withMessages(['email' => 'The provided credentials are incorrect.']); }
         if ($user->account_status !== 'active') throw ValidationException::withMessages(['email' => 'This account is not active. Please contact the church office.']);
-        if ($user->mfa_confirmed_at) { $request->session()->put('mfa_pending_user_id', $user->id); return response()->json(['mfa_required' => true, 'message' => 'Enter your authenticator code.'], 202); }
+        $requiredRoles = json_decode(DB::table('security_policies')->where('key', 'mfa.required_roles')->value('value') ?? '[]', true) ?: [];
+        $requiresMfa = collect($requiredRoles)->contains(fn ($role) => $user->hasRole($role));
+        if ($requiresMfa && !$user->mfa_confirmed_at) throw ValidationException::withMessages(['email' => 'MFA enrollment is required for this account before sign in.']);
+        if ($user->mfa_confirmed_at) {
+            $rawChallenge = Str::random(64);
+            $minutes = (int) (json_decode(DB::table('security_policies')->where('key', 'mfa.challenge_minutes')->value('value') ?? '5', true) ?: 5);
+            DB::table('mfa_challenges')->where('user_id', $user->id)->whereNull('used_at')->update(['used_at' => now()]);
+            DB::table('mfa_challenges')->insert(['user_id' => $user->id, 'token_hash' => hash('sha256', $rawChallenge), 'expires_at' => now()->addMinutes($minutes), 'ip_address' => $request->ip(), 'created_at' => now(), 'updated_at' => now()]);
+            return response()->json(['mfa_required' => true, 'challenge' => $rawChallenge, 'message' => 'Enter your authenticator code.'], 202);
+        }
         $request->session()->regenerate(); auth()->login($user, (bool) ($data['remember'] ?? false)); $user->forceFill(['last_login_at' => now()])->save(); DB::table('security_events')->insert(['actor_id' => $user->id, 'event' => 'auth.login_succeeded', 'ip_address' => $request->ip(), 'user_agent' => $request->userAgent(), 'created_at' => now()]);
         return response()->json(['user' => $user->load('roles'), 'redirect' => $this->redirectFor($user)]);
     }

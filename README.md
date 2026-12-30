@@ -97,9 +97,9 @@ php artisan church:create-admin
 
 The command prompts for the administrator name, email, strong password and church assignment. Ordinary registration always creates a member account and cannot select an administrator role.
 
-Open `http://localhost:3000`. Login is at `/login`, registration is at `/register`, and the admin dashboard is at `/admin` (also `/admin/dashboard`). The API health endpoint is `http://localhost:8000/api/v1/health`.
+Open `http://localhost:3000`. Login is at `/login`, registration is at `/register`, and the admin dashboard is at `/admin` (also `/admin/dashboard`). The API health endpoint is `http://localhost:8000/api/health`.
 
-Core API endpoints include `/api/v1/auth/register`, `/api/v1/auth/login`, `/api/v1/auth/logout`, `/api/v1/auth/me`, `/api/v1/admin/dashboard`, `/api/v1/members`, `/api/v1/members/dashboard`, and `/api/v1/admin/settings`. Member CRUD is permission-protected and member numbers are allocated by a database counter.
+Core API endpoints include `/api/v1/auth/register`, `/api/v1/auth/login`, `/api/v1/auth/logout`, `/api/v1/auth/me`, `/api/v1/admin/dashboard`, `/api/v1/members`, `/api/v1/members/dashboard`, and `/api/v1/admin/settings`. Super Admin settings also use `/api/v1/admin/security/policies` and `/api/v1/admin/security/audit-logs`; MFA uses `/api/v1/auth/mfa/enroll`, `/api/v1/auth/mfa/confirm`, `/api/v1/auth/mfa/challenge`, and `/api/v1/auth/mfa/recovery`. Member CRUD is permission-protected and member numbers are allocated by a database counter.
 
 Do not run `migrate:fresh` or `docker compose down -v` against a database containing church records.
 
@@ -141,7 +141,7 @@ If the browser still shows a hydration warning, hard refresh with `Cmd + Shift +
 Check the API first:
 
 ```bash
-curl http://127.0.0.1:8000/api/v1/health
+curl http://127.0.0.1:8000/api/health
 ```
 
 If `vendor/autoload.php` is missing, run `composer install` inside `apps/api`. If the API health endpoint works but login reports a database error, verify `DB_HOST`, `DB_PORT`, `DB_DATABASE` and `DB_USERNAME` in `apps/api/.env`; do not run `migrate:fresh`. The frontend API URL is `NEXT_PUBLIC_API_URL=http://localhost:8000/api`, which intentionally includes the `/api` prefix because the client appends `/v1/...` paths.
