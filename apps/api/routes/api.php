@@ -463,6 +463,57 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::get('/deliveries', [\App\Http\Controllers\CommunicationController::class, 'deliveries']);
 });
 
+// Step 49: membership lifecycle and confidential ceremony workflows.
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/membership')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\MembershipLifecycleController::class, 'dashboard']);
+    Route::get('/members', [\App\Http\Controllers\MembershipLifecycleController::class, 'members']);
+    Route::get('/applications', [\App\Http\Controllers\MembershipLifecycleController::class, 'applications']);
+    Route::post('/applications', [\App\Http\Controllers\MembershipLifecycleController::class, 'storeApplication']);
+    Route::post('/applications/{id}/{action}', [\App\Http\Controllers\MembershipLifecycleController::class, 'applicationAction']);
+    Route::get('/lifecycle', [\App\Http\Controllers\MembershipLifecycleController::class, 'lifecycle']);
+    Route::post('/lifecycle', [\App\Http\Controllers\MembershipLifecycleController::class, 'storeLifecycle']);
+    Route::get('/transfers', [\App\Http\Controllers\MembershipLifecycleController::class, 'transfers']);
+    Route::post('/transfers', [\App\Http\Controllers\MembershipLifecycleController::class, 'storeTransfer']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/ceremonies')->group(function () {
+    Route::get('/', [\App\Http\Controllers\MembershipLifecycleController::class, 'ceremonies']);
+    Route::post('/', [\App\Http\Controllers\MembershipLifecycleController::class, 'storeCeremony']);
+    Route::post('/{id}/{action}', [\App\Http\Controllers\MembershipLifecycleController::class, 'ceremonyAction']);
+    Route::get('/certificates', [\App\Http\Controllers\MembershipLifecycleController::class, 'certificates']);
+    Route::post('/certificates', [\App\Http\Controllers\MembershipLifecycleController::class, 'issueCertificate']);
+});
+Route::get('/v1/certificates/{number}/verify', [\App\Http\Controllers\MembershipLifecycleController::class, 'verifyCertificate'])->middleware('throttle:30,1');
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/membership')->group(function () {
+    Route::get('/', [\App\Http\Controllers\MembershipLifecycleController::class, 'memberOverview']);
+    Route::get('/applications', [\App\Http\Controllers\MembershipLifecycleController::class, 'memberApplications']);
+    Route::post('/applications', [\App\Http\Controllers\MembershipLifecycleController::class, 'storeApplication']);
+    Route::get('/ceremonies', [\App\Http\Controllers\MembershipLifecycleController::class, 'memberCeremonies']);
+    Route::post('/ceremonies', [\App\Http\Controllers\MembershipLifecycleController::class, 'storeMemberCeremony']);
+});
+
+// Step 50: communication center APIs. External providers remain queue/configuration dependent.
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/communications')->group(function () {
+    Route::get('/', [\App\Http\Controllers\CommunicationCenterController::class, 'dashboard']);
+    Route::get('/dashboard', [\App\Http\Controllers\CommunicationCenterController::class, 'dashboard']);
+    Route::get('/campaigns', [\App\Http\Controllers\CommunicationCenterController::class, 'campaigns']);
+    Route::post('/campaigns', [\App\Http\Controllers\CommunicationCenterController::class, 'storeCampaign']);
+    Route::post('/campaigns/{id}/{action}', [\App\Http\Controllers\CommunicationCenterController::class, 'campaignAction']);
+    Route::get('/newsletters', [\App\Http\Controllers\CommunicationCenterController::class, 'newsletters']);
+    Route::post('/newsletters', [\App\Http\Controllers\CommunicationCenterController::class, 'storeNewsletter']);
+    Route::get('/bulletins', [\App\Http\Controllers\CommunicationCenterController::class, 'bulletin']);
+    Route::post('/bulletins', [\App\Http\Controllers\CommunicationCenterController::class, 'storeBulletin']);
+    Route::post('/{type}/{id}/publish', [\App\Http\Controllers\CommunicationCenterController::class, 'publishContent']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member')->group(function () {
+    Route::get('/inbox', [\App\Http\Controllers\CommunicationCenterController::class, 'inbox']);
+    Route::get('/inbox/{id}', [\App\Http\Controllers\CommunicationCenterController::class, 'conversation']);
+    Route::post('/inbox', [\App\Http\Controllers\CommunicationCenterController::class, 'startConversation']);
+    Route::post('/inbox/{id}/messages', [\App\Http\Controllers\CommunicationCenterController::class, 'reply']);
+    Route::get('/communication-preferences', [\App\Http\Controllers\CommunicationCenterController::class, 'preferences']);
+    Route::patch('/communication-preferences', [\App\Http\Controllers\CommunicationCenterController::class, 'updatePreferences']);
+    Route::post('/communication-preferences/unsubscribe', [\App\Http\Controllers\CommunicationCenterController::class, 'unsubscribe']);
+});
+
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/announcements')->group(function () {
     Route::get('/statistics', [\App\Http\Controllers\AnnouncementManagementController::class, 'statistics']);
     Route::get('/analytics', [\App\Http\Controllers\AnnouncementManagementController::class, 'analytics']);
