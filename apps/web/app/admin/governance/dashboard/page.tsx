@@ -1,2 +1,2 @@
-import { GovernanceDashboard } from '@/components/governance-management';
-export default function Page() { return <GovernanceDashboard />; }
+import { GovernanceOverview } from '@/components/governance-overview';
+export default function Page() { return <GovernanceOverview />; }

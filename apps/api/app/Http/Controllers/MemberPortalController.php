@@ -17,9 +17,35 @@ class MemberPortalController extends Controller
     public function dashboard(Request $request)
     {
         $member = $this->member($request);
+        $user = $request->user();
+        $ministries = Schema::hasTable('ministry_members')
+            ? DB::table('ministry_members')->where('member_id', $member->id)->where('status', 'active')->count()
+            : 0;
+        $academy = Schema::hasTable('academy_enrollments')
+            ? DB::table('academy_enrollments')->where('user_id', $user->id)->whereIn('status', ['active', 'completed'])->get(['status'])
+            : collect();
+        $giving = Schema::hasTable('finance_donations')
+            ? DB::table('finance_donations')->where('member_id', $member->id)->where('anonymous', false)->whereIn('status', ['verified', 'posted'])->sum('amount')
+            : 0;
+        $volunteerShifts = collect();
+        if (Schema::hasTable('event_volunteer_assignments') && Schema::hasTable('event_volunteer_shifts') && Schema::hasTable('events')) {
+            $volunteerShifts = DB::table('event_volunteer_assignments as a')
+                ->join('event_volunteer_shifts as s', 's.id', '=', 'a.shift_id')
+                ->join('events as e', 'e.id', '=', 's.event_id')
+                ->where('a.member_id', $member->id)
+                ->whereIn('a.status', ['assigned', 'confirmed'])
+                ->where('s.starts_at', '>=', now())
+                ->select(['s.id', 's.name', 's.starts_at', 's.ends_at', 's.location', 'e.title as event_title'])
+                ->orderBy('s.starts_at')->limit(5)->get();
+        }
         return response()->json(['data' => [
             'member' => $member, 'family' => $member->family,
+            'membership_summary' => ['reference' => $member->member_no, 'status' => $member->status, 'joined_at' => $member->joined_at],
             'fellowships' => $member->fellowships()->with('fellowship')->get(),
+            'ministry_assignments_count' => $ministries,
+            'learning_summary' => ['active_courses' => $academy->where('status', 'active')->count(), 'completed_courses' => $academy->where('status', 'completed')->count()],
+            'giving_summary' => ['confirmed_total' => $giving, 'currency' => 'MMK'],
+            'upcoming_volunteer_shifts' => $volunteerShifts,
             'upcoming_events' => Event::where('starts_at', '>=', now())->whereIn('visibility', ['public', 'church_members'])->whereIn('status', ['published', 'approved'])->orderBy('starts_at')->limit(5)->get(),
             'recent_announcements' => Announcement::whereNull('archived_at')->where('publication_status', 'published')->whereIn('audience_type', ['public', 'church_members'])->latest('published_at')->limit(5)->get(),
             'recent_sermons' => Sermon::whereIn('visibility', ['public', 'church_members'])->whereIn('status', ['published', 'approved'])->latest('preached_on')->limit(5)->get(),

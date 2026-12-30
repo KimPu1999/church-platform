@@ -1,3 +1,3 @@
-import { GovernanceDashboard } from '@/components/governance-management';
-export const metadata = { title: 'Governance | YBC Admin Dashboardistration' };
-export default function Page() { return <GovernanceDashboard />; }
+import { GovernanceOverview } from '@/components/governance-overview';
+export const metadata = { title: 'Governance | YBC Admin Dashboard' };
+export default function Page() { return <GovernanceOverview />; }

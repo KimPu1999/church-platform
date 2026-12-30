@@ -1,2 +1,2 @@
-import { CommunicationsWorkspacePage } from '@/components/step-49-50-workspaces';
-export default function Page() { return <CommunicationsWorkspacePage />; }
+import { CommunicationsDashboardPage } from '@/components/step-15-17-dashboards';
+export default function Page() { return <CommunicationsDashboardPage />; }

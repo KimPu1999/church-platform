@@ -1,1 +1,1 @@
-import { FacilityDashboard } from '@/components/facility-operations'; export default function Page(){return <FacilityDashboard/>;}
+import { FacilitiesAssetsDashboardPage } from '@/components/step-15-17-dashboards'; export default function Page(){return <FacilitiesAssetsDashboardPage/>;}
