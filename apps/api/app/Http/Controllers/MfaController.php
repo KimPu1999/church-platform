@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use App\Services\SessionTracker;
 
 class MfaController extends Controller
 {
@@ -60,6 +61,7 @@ class MfaController extends Controller
         });
         auth()->login($user, true);
         $request->session()->regenerate();
+        app(SessionTracker::class)->record($request, $user);
         DB::table('security_events')->insert(['actor_id' => $user->id, 'target_user_id' => $user->id, 'event' => $recoveryIndex !== null ? 'mfa.recovery_used' : 'mfa.verified', 'ip_address' => $request->ip(), 'created_at' => now()]);
         return response()->json(['message' => 'MFA verified.']);
     }

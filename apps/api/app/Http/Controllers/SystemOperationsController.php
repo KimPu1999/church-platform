@@ -36,6 +36,12 @@ class SystemOperationsController extends Controller
         return response()->json(['data' => DB::table('security_alerts')->find($id)]);
     }
 
+    public function resolveAlert(Request $request, int $id)
+    {
+        $request->merge(['status' => 'resolved']);
+        return $this->updateAlert($request, $id);
+    }
+
     public function backups(Request $request) { $this->allow($request); return response()->json(['data' => DB::table('backup_runs')->latest()->paginate(25)]); }
     public function requestBackup(Request $request)
     {

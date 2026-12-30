@@ -9,11 +9,17 @@ authentication UAT still require an operator environment.
 ## Verified locally
 
 - Laravel health endpoints respond at `/api/health` and `/api/v1/health`.
+- The central security layer is wired: workspace resolution, single-use
+  invitations, service-account secrets, session tracking/revocation, MFA login
+  tracking, security headers, and permission-scoped security administration
+  routes are available under `/api/v1`.
 - Public homepage, admin shell and member login shell return HTTP 200 while the
   local services are running.
 - Protected admin APIs reject unauthenticated requests with HTTP 401.
 - `npm run typecheck`, `npm run lint`, `npm run build`, `npm test -- --run`,
   `php -l` and `bash -n scripts/*.sh` have passed.
+- The Step 48 identity/security migration has been applied to the local Laravel
+  database.
 - PHP feature tests were attempted, but the sandbox could not connect to the
   configured PostgreSQL test endpoint. No database reset or destructive
   migration was run.
@@ -28,6 +34,8 @@ authentication UAT still require an operator environment.
 - [ ] PostgreSQL and private media backups verified
 - [ ] Restore drill completed
 - [ ] HTTPS, secure cookies, restricted CORS, and `APP_DEBUG=false` configured
+- [ ] WebAuthn/passkey enrollment and recovery policy approved and tested on the
+      HTTPS deployment (TOTP MFA is implemented locally)
 - [ ] Secrets stored outside source control
 - [ ] Error monitoring and alerting configured
 - [ ] PDF/XLSX/CSV workers and private download authorization verified

@@ -153,6 +153,8 @@ Route::prefix('v1/auth')->middleware(['web', 'throttle:10,1'])->group(function (
     Route::post('/reset-password', [\App\Http\Controllers\AuthController::class, 'resetPassword']);
     Route::get('/email/verify/{id}/{hash}', [\App\Http\Controllers\VerificationController::class, 'verify'])->middleware('signed')->name('verification.verify');
 });
+Route::post('/v1/auth/invitations/accept', [\App\Http\Controllers\SecurityAdministrationController::class, 'acceptInvitation'])->middleware(['web', 'throttle:10,1']);
+Route::middleware(['web', 'auth:sanctum'])->get('/v1/auth/workspaces', [\App\Http\Controllers\AuthController::class, 'workspaces']);
 Route::prefix('v1/mobile/auth')->middleware('throttle:10,1')->group(function () {
     Route::post('/login', [\App\Http\Controllers\MobileAuthController::class, 'login']);
     Route::post('/mfa', [\App\Http\Controllers\MobileAuthController::class, 'verifyMfa']);
@@ -446,7 +448,22 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->group(function
     });
     Route::prefix('v1/admin')->middleware(PermissionMiddleware::class . ':users.view')->group(function () { Route::get('/users', [\App\Http\Controllers\AdminUserController::class, 'index']); Route::post('/users', [\App\Http\Controllers\AdminUserController::class, 'store']); Route::get('/users/{user}', [\App\Http\Controllers\AdminUserController::class, 'show']); Route::patch('/users/{user}', [\App\Http\Controllers\AdminUserController::class, 'update']); Route::post('/users/{user}/roles', [\App\Http\Controllers\AdminUserController::class, 'assignRoles']); Route::post('/users/{user}/revoke-sessions', [\App\Http\Controllers\AdminUserController::class, 'revokeSessions']); Route::post('/users/{user}/approve', [\App\Http\Controllers\AdminUserController::class, 'approve']); Route::post('/users/{user}/suspend', [\App\Http\Controllers\AdminUserController::class, 'suspend']); Route::post('/users/{user}/activate', [\App\Http\Controllers\AdminUserController::class, 'activate']); Route::get('/roles', [\App\Http\Controllers\AdminUserController::class, 'roles']); Route::put('/roles/{role}/permissions', [\App\Http\Controllers\AdminUserController::class, 'updateRolePermissions']); Route::get('/permissions', [\App\Http\Controllers\AdminUserController::class, 'permissions']); Route::get('/audit-logs', [\App\Http\Controllers\AdminUserController::class, 'auditLogs']); });
     Route::prefix('v1/admin/security')->group(function () { Route::get('/policies', [\App\Http\Controllers\AdminSettingsController::class, 'policies']); Route::put('/policies', [\App\Http\Controllers\AdminSettingsController::class, 'updatePolicies']); Route::get('/audit-logs', [\App\Http\Controllers\AdminSettingsController::class, 'auditLogs']); });
-    Route::prefix('v1/admin/security')->group(function () { Route::get('/dashboard', [\App\Http\Controllers\SecurityAccessController::class, 'dashboard']); Route::get('/login-activity', [\App\Http\Controllers\SecurityAccessController::class, 'loginActivity']); });
+    Route::prefix('v1/admin/security')->group(function () {
+        Route::get('/dashboard', [\App\Http\Controllers\SecurityAccessController::class, 'dashboard']);
+        Route::get('/overview', [\App\Http\Controllers\SecurityAccessController::class, 'dashboard']);
+        Route::get('/login-activity', [\App\Http\Controllers\SecurityAccessController::class, 'loginActivity']);
+        Route::get('/accounts', [\App\Http\Controllers\SecurityAdministrationController::class, 'accounts']);
+        Route::get('/invitations', [\App\Http\Controllers\SecurityAdministrationController::class, 'invitations']);
+        Route::post('/invitations', [\App\Http\Controllers\SecurityAdministrationController::class, 'createInvitation']);
+        Route::post('/invitations/{id}/revoke', [\App\Http\Controllers\SecurityAdministrationController::class, 'revokeInvitation']);
+        Route::get('/service-accounts', [\App\Http\Controllers\SecurityAdministrationController::class, 'serviceAccounts']);
+        Route::post('/service-accounts', [\App\Http\Controllers\SecurityAdministrationController::class, 'createServiceAccount']);
+        Route::post('/service-accounts/{id}/revoke', [\App\Http\Controllers\SecurityAdministrationController::class, 'revokeServiceAccount']);
+        Route::get('/health', [\App\Http\Controllers\SystemOperationsController::class, 'health']);
+        Route::get('/backups', [\App\Http\Controllers\SystemOperationsController::class, 'backups']);
+        Route::get('/alerts', [\App\Http\Controllers\SystemOperationsController::class, 'alerts']);
+        Route::post('/alerts/{id}/resolve', [\App\Http\Controllers\SystemOperationsController::class, 'resolveAlert']);
+    });
     Route::prefix('v1/admin/branding')->group(function () { Route::get('/', [\App\Http\Controllers\BrandingController::class, 'show']); Route::patch('/', [\App\Http\Controllers\BrandingController::class, 'update']); Route::post('/upload', [\App\Http\Controllers\BrandingController::class, 'upload']); });
     Route::apiResource('members', MemberController::class);
     Route::get('/v1/members/dashboard', [\App\Http\Controllers\MemberDashboardController::class, 'index']);
@@ -486,17 +503,42 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::get('/deliveries', [\App\Http\Controllers\CommunicationController::class, 'deliveries']);
 });
 
-// Step 49: membership lifecycle and confidential ceremony workflows.
+// Step 47: membership lifecycle, baptism, certificates and member records.
+Route::get('/v1/public/membership', [\App\Http\Controllers\MembershipLifecycleController::class, 'publicMembership'])->middleware('throttle:30,1');
+Route::get('/v1/public/membership/pathways', [\App\Http\Controllers\MembershipLifecycleController::class, 'publicPathways'])->middleware('throttle:30,1');
+Route::get('/v1/public/membership/faqs', [\App\Http\Controllers\MembershipLifecycleController::class, 'publicFaqs'])->middleware('throttle:30,1');
+Route::post('/v1/public/membership/applications', [\App\Http\Controllers\MembershipLifecycleController::class, 'storePublicApplication'])->middleware('throttle:10,1');
+Route::post('/v1/public/baptism/requests', [\App\Http\Controllers\MembershipLifecycleController::class, 'storePublicBaptismRequest'])->middleware('throttle:10,1');
+Route::post('/v1/public/membership/verify-certificate', [\App\Http\Controllers\MembershipLifecycleController::class, 'verifyPublicCertificate'])->middleware('throttle:30,1');
+
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/membership')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\MembershipLifecycleController::class, 'dashboard']);
+    Route::get('/overview', [\App\Http\Controllers\MembershipLifecycleController::class, 'dashboard']);
     Route::get('/members', [\App\Http\Controllers\MembershipLifecycleController::class, 'members']);
+    Route::post('/members', [\App\Http\Controllers\MemberManagementController::class, 'store']);
+    Route::get('/members/{member}', [\App\Http\Controllers\MemberManagementController::class, 'show']);
+    Route::patch('/members/{member}', [\App\Http\Controllers\MemberManagementController::class, 'update']);
     Route::get('/applications', [\App\Http\Controllers\MembershipLifecycleController::class, 'applications']);
     Route::post('/applications', [\App\Http\Controllers\MembershipLifecycleController::class, 'storeApplication']);
+    Route::post('/applications/{id}/assign', [\App\Http\Controllers\MembershipLifecycleController::class, 'applicationAction'])->defaults('action', 'assign');
+    Route::post('/applications/{id}/review', [\App\Http\Controllers\MembershipLifecycleController::class, 'applicationAction'])->defaults('action', 'review');
+    Route::post('/applications/{id}/approve', [\App\Http\Controllers\MembershipLifecycleController::class, 'applicationAction'])->defaults('action', 'approve');
     Route::post('/applications/{id}/{action}', [\App\Http\Controllers\MembershipLifecycleController::class, 'applicationAction']);
     Route::get('/lifecycle', [\App\Http\Controllers\MembershipLifecycleController::class, 'lifecycle']);
     Route::post('/lifecycle', [\App\Http\Controllers\MembershipLifecycleController::class, 'storeLifecycle']);
     Route::get('/transfers', [\App\Http\Controllers\MembershipLifecycleController::class, 'transfers']);
     Route::post('/transfers', [\App\Http\Controllers\MembershipLifecycleController::class, 'storeTransfer']);
+    Route::get('/reports', [\App\Http\Controllers\MembershipLifecycleController::class, 'reports']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/baptism')->group(function () {
+    Route::get('/candidates', [\App\Http\Controllers\MembershipLifecycleController::class, 'baptismCandidates']);
+    Route::post('/records', [\App\Http\Controllers\MembershipLifecycleController::class, 'storeBaptismRecord']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/pastor')->group(function () {
+    Route::get('/membership-reviews', [\App\Http\Controllers\MembershipLifecycleController::class, 'pastorMembershipReviews']);
+    Route::post('/membership-reviews/{id}/recommend', [\App\Http\Controllers\MembershipLifecycleController::class, 'recommendMembership']);
+    Route::get('/interviews', [\App\Http\Controllers\MembershipLifecycleController::class, 'pastorInterviews']);
+    Route::get('/baptism-reviews', [\App\Http\Controllers\MembershipLifecycleController::class, 'pastorBaptismReviews']);
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/ceremonies')->group(function () {
     Route::get('/', [\App\Http\Controllers\MembershipLifecycleController::class, 'ceremonies']);
@@ -512,6 +554,11 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/mem
     Route::post('/applications', [\App\Http\Controllers\MembershipLifecycleController::class, 'storeApplication']);
     Route::get('/ceremonies', [\App\Http\Controllers\MembershipLifecycleController::class, 'memberCeremonies']);
     Route::post('/ceremonies', [\App\Http\Controllers\MembershipLifecycleController::class, 'storeMemberCeremony']);
+    Route::get('/history', [\App\Http\Controllers\MembershipLifecycleController::class, 'memberHistory']);
+    Route::get('/id-card', [\App\Http\Controllers\MembershipLifecycleController::class, 'memberIdCard']);
+    Route::get('/certificates', [\App\Http\Controllers\MembershipLifecycleController::class, 'memberCertificates']);
+    Route::post('/profile-corrections', [\App\Http\Controllers\MembershipLifecycleController::class, 'storeProfileCorrection']);
+    Route::post('/transfer-requests', [\App\Http\Controllers\MembershipLifecycleController::class, 'storeMemberTransferRequest']);
 });
 
 // Step 50: communication center APIs. External providers remain queue/configuration dependent.
@@ -954,8 +1001,13 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::post('/assets/audits', [\App\Http\Controllers\AssetManagementController::class, 'createAudit']);
     Route::get('/assets/disposals', [\App\Http\Controllers\AssetManagementController::class, 'disposals']);
     Route::post('/assets/disposals', [\App\Http\Controllers\AssetManagementController::class, 'createDisposal']);
+    Route::get('/assets/reports', [\App\Http\Controllers\AssetManagementController::class, 'reports']);
     Route::get('/assets', [\App\Http\Controllers\AssetManagementController::class, 'index']);
     Route::post('/assets', [\App\Http\Controllers\AssetManagementController::class, 'store']);
+    Route::get('/assets/{id}/history', [\App\Http\Controllers\AssetManagementController::class, 'history']);
+    Route::post('/assets/{id}/assign', [\App\Http\Controllers\AssetManagementController::class, 'assign']);
+    Route::post('/assets/{id}/transfer', [\App\Http\Controllers\AssetManagementController::class, 'transfer']);
+    Route::post('/assets/{id}/qr-label', [\App\Http\Controllers\AssetManagementController::class, 'qrLabel']);
     Route::get('/assets/{id}', [\App\Http\Controllers\AssetManagementController::class, 'show']);
     Route::patch('/assets/{id}', [\App\Http\Controllers\AssetManagementController::class, 'update']);
     Route::post('/assets/{id}/archive', [\App\Http\Controllers\AssetManagementController::class, 'archive']);
@@ -966,7 +1018,47 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::get('/facilities', [\App\Http\Controllers\AssetManagementController::class, 'facilities']);
     Route::post('/facilities', [\App\Http\Controllers\AssetManagementController::class, 'storeFacility']);
     Route::get('/inventory/items', [\App\Http\Controllers\AssetManagementController::class, 'inventory']);
+    Route::post('/inventory/items', [\App\Http\Controllers\AssetManagementController::class, 'storeInventoryItem']);
+    Route::get('/inventory/movements', [\App\Http\Controllers\AssetManagementController::class, 'inventoryMovements']);
     Route::post('/inventory/{type}', [\App\Http\Controllers\AssetManagementController::class, 'stockMovement']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/facilities')->group(function () {
+    Route::get('/rooms', [\App\Http\Controllers\FacilityOperationsController::class, 'rooms']);
+    Route::post('/rooms', [\App\Http\Controllers\FacilityOperationsController::class, 'storeRoom']);
+    Route::get('/bookings', [\App\Http\Controllers\FacilityOperationsController::class, 'reservations']);
+    Route::post('/bookings', [\App\Http\Controllers\FacilityOperationsController::class, 'createReservation']);
+    Route::post('/bookings/{booking}/approve', [\App\Http\Controllers\FacilityOperationsController::class, 'approveReservation']);
+    Route::post('/bookings/{booking}/cancel', [\App\Http\Controllers\FacilityOperationsController::class, 'cancelReservation']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/maintenance')->group(function () {
+    Route::get('/work-orders', [\App\Http\Controllers\AssetManagementController::class, 'workOrders']);
+    Route::post('/work-orders', [\App\Http\Controllers\AssetManagementController::class, 'createWorkOrder']);
+    Route::post('/work-orders/{id}/complete', [\App\Http\Controllers\AssetManagementController::class, 'completeWorkOrder']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/procurement')->group(function () {
+    Route::get('/requests', [\App\Http\Controllers\AssetManagementController::class, 'procurementRequests']);
+    Route::post('/requests', [\App\Http\Controllers\AssetManagementController::class, 'storeProcurementRequest']);
+    Route::get('/purchase-orders', [\App\Http\Controllers\AssetManagementController::class, 'purchaseOrders']);
+    Route::post('/purchase-orders', [\App\Http\Controllers\AssetManagementController::class, 'storePurchaseOrder']);
+    Route::post('/goods-receipts', [\App\Http\Controllers\AssetManagementController::class, 'goodsReceipt']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/leader')->group(function () {
+    Route::get('/equipment', [\App\Http\Controllers\AssetManagementController::class, 'leaderEquipment']);
+    Route::post('/equipment/borrow-requests', [\App\Http\Controllers\AssetManagementController::class, 'leaderBorrowRequest']);
+    Route::get('/equipment/assignments', [\App\Http\Controllers\AssetManagementController::class, 'leaderAssignments']);
+    Route::get('/facility-bookings', [\App\Http\Controllers\FacilityOperationsController::class, 'reservations']);
+    Route::post('/facility-bookings', [\App\Http\Controllers\FacilityOperationsController::class, 'createReservation']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/staff')->group(function () {
+    Route::get('/equipment', [\App\Http\Controllers\AssetManagementController::class, 'staffAssets']);
+    Route::post('/equipment/{id}/acknowledge', [\App\Http\Controllers\AssetManagementController::class, 'acknowledgeStaffAsset']);
+    Route::post('/repair-requests', [\App\Http\Controllers\AssetManagementController::class, 'reportStaffIssue']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/technician')->group(function () {
+    Route::get('/work-orders', [\App\Http\Controllers\AssetManagementController::class, 'technicianWorkOrders']);
+    Route::patch('/work-orders/{id}', [\App\Http\Controllers\AssetManagementController::class, 'updateTechnicianWorkOrder']);
+    Route::post('/work-orders/{id}/progress', [\App\Http\Controllers\AssetManagementController::class, 'updateTechnicianWorkOrder']);
+    Route::post('/work-orders/{id}/complete', [\App\Http\Controllers\AssetManagementController::class, 'updateTechnicianWorkOrder']);
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/ministry')->group(function () {
     Route::get('/assets', [\App\Http\Controllers\AssetManagementController::class, 'index']);

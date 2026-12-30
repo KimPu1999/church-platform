@@ -8,9 +8,9 @@ import {
   Activity, ArrowDownRight, ArrowUpRight, Banknote, Bell, BarChart3, BookOpen,
   Building2, CalendarDays, ChevronDown, ChevronRight, ClipboardList, FileText,
   Globe2, HandCoins, HeartHandshake, House, Image, Landmark, Layers3, Library,
-  LogOut, Megaphone, MessageSquare, Moon, Package, PanelLeftClose, PanelLeftOpen,
+  KeyRound, LogOut, Megaphone, MessageSquare, Moon, Package, PanelLeftClose, PanelLeftOpen,
   Presentation, Radio, Search, Settings, ShieldCheck, Sun, Users, UsersRound,
-  WalletCards, X, BriefcaseBusiness, Monitor, type LucideIcon,
+  UserRoundCheck, WalletCards, X, BriefcaseBusiness, Monitor, type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '@/components/auth';
 import { BrandMark } from '@/components/branding';
@@ -39,7 +39,7 @@ const navSections: NavSection[] = [
     ['HR & Workforce', '/admin/hr', BriefcaseBusiness], ['Church Education', '/admin/education', BookOpen], ['Worship Planning', '/admin/worship', Presentation], ['Worship Operations', '/admin/worship-planning', Presentation], ['Media & Livestream', '/media', Radio], ['Production Studio', '/admin/production', Radio], ['Digital Signage', '/admin/signage', Monitor], ['Smart Campus', '/admin/campus', Building2], ['Documents & Archives', '/admin/documents', ClipboardList], ['Governance', '/admin/governance', Landmark], ['Mission & Outreach', '/admin/missions', HeartHandshake], ['Executive Analytics', '/admin/analytics', BarChart3],
   ].map(([label, href, icon]) => ({ label: label as string, href: href as string, icon: icon as LucideIcon })) },
   { label: 'Website', items: [['Website CMS', '/admin/website', Globe2], ['Branding', '/admin/website/branding', Image]].map(([label, href, icon]) => ({ label: label as string, href: href as string, icon: icon as LucideIcon })) },
-  { label: 'Administration', items: [['Users', '/admin/users', Users], ['Roles & Permissions', '/admin/roles', ShieldCheck], ['Security & Access', '/admin/security', ShieldCheck], ['Security & MFA', '/admin/settings/mfa', ShieldCheck], ['Audit Logs', '/admin/audit-logs', FileText], ['Settings', '/admin/settings', Settings], ['System Health', '/admin/system-health', Activity]].map(([label, href, icon]) => ({ label: label as string, href: href as string, icon: icon as LucideIcon })) },
+  { label: 'Administration', items: [['Users', '/admin/users', Users], ['Roles & Permissions', '/admin/roles', ShieldCheck], ['Security & Access', '/admin/security', ShieldCheck], ['Security Accounts', '/admin/security/accounts', Users], ['Invitations', '/admin/security/invitations', UserRoundCheck], ['Service Accounts', '/admin/security/service-accounts', KeyRound], ['Security & MFA', '/admin/settings/mfa', ShieldCheck], ['Audit Logs', '/admin/audit-logs', FileText], ['Settings', '/admin/settings', Settings], ['System Health', '/admin/system-health', Activity]].map(([label, href, icon]) => ({ label: label as string, href: href as string, icon: icon as LucideIcon })) },
 ];
 
 type SearchResult = { id: number; title: string; type: string; href: string };
