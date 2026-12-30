@@ -358,6 +358,9 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/fel
 Route::prefix('v1/public')->middleware('throttle:20,1')->group(function () {
     Route::get('/church', [\App\Http\Controllers\PublicController::class, 'church']);
     Route::get('/worship-schedules', [\App\Http\Controllers\PublicController::class, 'schedules']);
+    Route::get('/worship', [\App\Http\Controllers\PublicController::class, 'worship']);
+    Route::get('/worship/schedule', [\App\Http\Controllers\PublicController::class, 'worshipSchedule']);
+    Route::get('/worship/services/{slug}', [\App\Http\Controllers\PublicController::class, 'worshipService']);
     Route::get('/announcements', [\App\Http\Controllers\PublicController::class, 'announcements']);
     Route::get('/announcements/{slug}', [\App\Http\Controllers\PublicController::class, 'announcement']);
     Route::get('/news', [\App\Http\Controllers\PublicController::class, 'news']);
@@ -394,6 +397,12 @@ Route::prefix('v1/public')->middleware('throttle:30,1')->group(function () {
     Route::get('/ministries/{slug}/events', [\App\Http\Controllers\WebsiteManagementController::class, 'publicMinistryEvents']);
     Route::get('/ministries/{slug}/leaders', [\App\Http\Controllers\WebsiteManagementController::class, 'publicMinistryLeaders']);
     Route::post('/ministries/{slug}/interest', [\App\Http\Controllers\WebsiteManagementController::class, 'publicMinistryInterest']);
+    Route::get('/education/programs', [\App\Http\Controllers\EducationManagementController::class, 'publicPrograms']);
+    Route::get('/education/programs/{slug}', [\App\Http\Controllers\EducationManagementController::class, 'publicProgram']);
+    Route::get('/education/courses', [\App\Http\Controllers\EducationManagementController::class, 'publicCourses']);
+    Route::get('/education/courses/{slug}', [\App\Http\Controllers\EducationManagementController::class, 'publicCourse']);
+    Route::get('/education/schedule', [\App\Http\Controllers\EducationManagementController::class, 'publicSchedule']);
+    Route::get('/education/teachers', [\App\Http\Controllers\EducationManagementController::class, 'publicTeachers']);
     Route::post('/visit-requests', [\App\Http\Controllers\WebsiteManagementController::class, 'storeVisitRequest']);
 });
 
@@ -751,6 +760,13 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::patch('/departments/{department}', [\App\Http\Controllers\EducationManagementController::class, 'updateDepartment']);
     Route::get('/classes', [\App\Http\Controllers\EducationManagementController::class, 'classes']);
     Route::post('/classes', [\App\Http\Controllers\EducationManagementController::class, 'storeClass']);
+    Route::patch('/classes/{class}', [\App\Http\Controllers\EducationManagementController::class, 'updateClass']);
+    Route::get('/courses', [\App\Http\Controllers\EducationManagementController::class, 'courses']);
+    Route::post('/courses', [\App\Http\Controllers\EducationManagementController::class, 'storeCourse']);
+    Route::patch('/courses/{course}', [\App\Http\Controllers\EducationManagementController::class, 'updateCourse']);
+    Route::get('/enrollments', [\App\Http\Controllers\EducationManagementController::class, 'enrollments']);
+    Route::post('/enrollments/{enrollment}/{action}', [\App\Http\Controllers\EducationManagementController::class, 'enrollmentAction']);
+    Route::get('/reports', [\App\Http\Controllers\EducationManagementController::class, 'dashboard']);
     Route::get('/students', [\App\Http\Controllers\EducationManagementController::class, 'students']);
     Route::post('/students', [\App\Http\Controllers\EducationManagementController::class, 'storeStudent']);
     Route::get('/teachers', [\App\Http\Controllers\EducationManagementController::class, 'teachers']);
@@ -983,6 +999,19 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::post('/readiness/{item}/complete', [\App\Http\Controllers\WorshipPlanningController::class, 'completeReadiness']);
     Route::get('/templates', [\App\Http\Controllers\WorshipPlanningController::class, 'templates']);
     Route::post('/templates', [\App\Http\Controllers\WorshipPlanningController::class, 'storeTemplate']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/worship')->group(function () {
+    Route::get('/services', [\App\Http\Controllers\WorshipPlanningController::class, 'services']);
+    Route::post('/services', [\App\Http\Controllers\WorshipPlanningController::class, 'storeService']);
+    Route::get('/services/{service}', [\App\Http\Controllers\WorshipPlanningController::class, 'service']);
+    Route::patch('/services/{service}', [\App\Http\Controllers\WorshipPlanningController::class, 'updateService']);
+    Route::get('/services/{service}/order', [\App\Http\Controllers\WorshipPlanningController::class, 'order']);
+    Route::post('/services/{service}/order-items', [\App\Http\Controllers\WorshipPlanningController::class, 'storeOrderItem']);
+    Route::get('/rehearsals', [\App\Http\Controllers\WorshipPlanningController::class, 'rehearsals']);
+    Route::post('/rehearsals', [\App\Http\Controllers\WorshipPlanningController::class, 'storeRehearsal']);
+    Route::get('/song-references', [\App\Http\Controllers\WorshipPlanningController::class, 'songReferences']);
+    Route::post('/song-references', [\App\Http\Controllers\WorshipPlanningController::class, 'storeSongReference']);
+    Route::get('/reports', [\App\Http\Controllers\WorshipPlanningController::class, 'dashboard']);
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/pastoral-care')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\PastoralCareController::class, 'dashboard']);

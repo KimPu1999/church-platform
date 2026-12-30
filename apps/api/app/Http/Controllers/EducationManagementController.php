@@ -8,6 +8,46 @@ use Illuminate\Support\Str;
 
 class EducationManagementController extends Controller
 {
+    public function publicPrograms(Request $request)
+    {
+        $query = DB::table('education_departments')->where('status', 'active')->where('public_visible', true)->orderBy('display_order')->orderBy('department_name');
+        if ($request->filled('search')) $query->where('department_name', 'ilike', '%'.$request->string('search').'%');
+        return response()->json(['data' => $query->paginate(min(max($request->integer('per_page', 12), 1), 50))]);
+    }
+
+    public function publicProgram(string $slug)
+    {
+        $program = DB::table('education_departments')->where('status', 'active')->where('public_visible', true)->where(fn ($q) => $q->where('slug', $slug)->orWhere('department_code', $slug))->first();
+        abort_unless($program, 404, 'Public education program not found.');
+        return response()->json(['data' => $program, 'classes' => DB::table('education_classes')->where('department_id', $program->id)->where('status', 'active')->get()]);
+    }
+
+    public function publicCourses(Request $request)
+    {
+        $query = DB::table('education_courses')->leftJoin('education_teachers', 'education_teachers.id', '=', 'education_courses.instructor_id')->where('education_courses.status', 'published')->where('education_courses.public_visible', true)->select(['education_courses.*', 'education_teachers.teacher_number']);
+        if ($request->filled('search')) $query->where('education_courses.course_title', 'ilike', '%'.$request->string('search').'%');
+        return response()->json(['data' => $query->orderBy('course_title')->paginate(min(max($request->integer('per_page', 12), 1), 50))]);
+    }
+
+    public function publicCourse(string $slug)
+    {
+        $course = DB::table('education_courses')->where('public_visible', true)->where('status', 'published')->where(fn ($q) => $q->where('slug', $slug)->orWhere('course_code', $slug))->first();
+        abort_unless($course, 404, 'Public education course not found.');
+        return response()->json(['data' => $course]);
+    }
+
+    public function publicSchedule(Request $request)
+    {
+        $query = DB::table('education_sessions')->join('education_classes', 'education_classes.id', '=', 'education_sessions.class_id')->whereIn('education_sessions.status', ['planned', 'published'])->where('education_sessions.session_date', '>=', today())->select(['education_sessions.id','education_sessions.session_date','education_sessions.start_at','education_sessions.end_at','education_sessions.lesson_title','education_classes.class_name','education_classes.classroom_reference'])->orderBy('education_sessions.session_date');
+        return response()->json(['data' => $query->paginate(min(max($request->integer('per_page', 30), 1), 100))]);
+    }
+
+    public function publicTeachers(Request $request)
+    {
+        $query = DB::table('education_teachers')->join('members', 'members.id', '=', 'education_teachers.member_id')->where('education_teachers.assignment_status', 'active')->select(['education_teachers.id','education_teachers.teacher_number','education_teachers.teaching_skills','members.first_name','members.last_name']);
+        return response()->json(['data' => $query->paginate(min(max($request->integer('per_page', 24), 1), 50))]);
+    }
+
     public function dashboard(Request $request)
     {
         $this->permission($request, 'education.view_dashboard');
@@ -59,6 +99,51 @@ class EducationManagementController extends Controller
         return response()->json(['data' => $query->orderBy('class_name')->paginate(min($request->integer('per_page', 50), 100))]);
     }
 
+    public function courses(Request $request)
+    {
+        $this->permission($request, 'education.view');
+        $query = DB::table('education_courses')->leftJoin('education_teachers', 'education_teachers.id', '=', 'education_courses.instructor_id')->select('education_courses.*', 'education_teachers.teacher_number');
+        if ($request->filled('status')) $query->where('education_courses.status', $request->string('status')->toString());
+        return response()->json(['data' => $query->orderBy('course_title')->paginate(min(max($request->integer('per_page', 50), 1), 100))]);
+    }
+
+    public function storeCourse(Request $request)
+    {
+        $this->permission($request, 'education.manage_courses');
+        $data = $request->validate(['course_code' => 'required|string|max:60', 'course_title' => 'required|string|max:180', 'description' => 'nullable|string|max:5000', 'course_type' => 'nullable|string|max:80', 'language' => 'nullable|in:en,my,bilingual', 'instructor_id' => 'nullable|exists:education_teachers,id', 'public_visible' => 'nullable|boolean']);
+        $data['slug'] = Str::slug($data['course_title'].'-'.$data['course_code']);
+        $data['status'] = 'draft';
+        $data['public_visible'] = $data['public_visible'] ?? false;
+        $data['created_at'] = now(); $data['updated_at'] = now();
+        abort_if(DB::table('education_courses')->where('course_code', $data['course_code'])->exists(), 422, 'Course code already exists.');
+        $id = DB::table('education_courses')->insertGetId($data);
+        return response()->json(['data' => DB::table('education_courses')->find($id)], 201);
+    }
+
+    public function updateCourse(Request $request, int $course)
+    {
+        $this->permission($request, 'education.manage_courses');
+        $data = $request->validate(['course_title' => 'sometimes|string|max:180', 'description' => 'nullable|string|max:5000', 'course_type' => 'nullable|string|max:80', 'language' => 'nullable|in:en,my,bilingual', 'instructor_id' => 'nullable|exists:education_teachers,id', 'public_visible' => 'nullable|boolean', 'status' => 'nullable|in:draft,pending_review,published,archived']);
+        if (isset($data['course_title'])) $data['slug'] = Str::slug($data['course_title'].'-'.(DB::table('education_courses')->where('id', $course)->value('course_code') ?? $course));
+        DB::table('education_courses')->where('id', $course)->update($data + ['updated_at' => now()]);
+        return response()->json(['data' => DB::table('education_courses')->find($course)]);
+    }
+
+    public function enrollments(Request $request)
+    {
+        $this->permission($request, 'education.view');
+        return response()->json(['data' => DB::table('education_enrollments')->join('education_students', 'education_students.id', '=', 'education_enrollments.student_id')->leftJoin('education_classes', 'education_classes.id', '=', 'education_enrollments.class_id')->select(['education_enrollments.*','education_students.display_name','education_classes.class_name'])->when($request->filled('approval_status'), fn ($q) => $q->where('approval_status', $request->string('approval_status')))->latest('education_enrollments.created_at')->paginate(50)]);
+    }
+
+    public function enrollmentAction(Request $request, int $enrollment, string $action)
+    {
+        $this->permission($request, 'education.manage_enrollments');
+        abort_unless(in_array($action, ['approve', 'waitlist'], true), 404);
+        $status = $action === 'approve' ? 'active' : 'waitlisted';
+        DB::table('education_enrollments')->where('id', $enrollment)->update(['approval_status' => $status, 'approved_by' => $request->user()->id, 'updated_at' => now()]);
+        return response()->json(['message' => 'Enrollment '.$status.'.']);
+    }
+
     public function storeClass(Request $request)
     {
         $this->permission($request, 'education.manage_classes');
@@ -66,6 +151,14 @@ class EducationManagementController extends Controller
         abort_if(DB::table('education_classes')->where('class_code', $data['class_code'])->exists(), 422, 'Class code already exists.');
         $id = DB::table('education_classes')->insertGetId([...$data, 'class_code' => Str::upper($data['class_code']), 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
         return response()->json(['data' => DB::table('education_classes')->find($id)], 201);
+    }
+
+    public function updateClass(Request $request, int $class)
+    {
+        $this->permission($request, 'education.manage_classes');
+        $data = $request->validate(['class_name' => 'sometimes|string|max:180', 'description' => 'nullable|string|max:3000', 'classroom_reference' => 'nullable|string|max:180', 'maximum_capacity' => 'nullable|integer|min:1|max:10000', 'start_date' => 'nullable|date', 'end_date' => 'nullable|date|after_or_equal:start_date', 'status' => 'nullable|in:draft,active,archived']);
+        DB::table('education_classes')->where('id', $class)->update($data + ['updated_at' => now()]);
+        return response()->json(['data' => DB::table('education_classes')->find($class)]);
     }
 
     public function students(Request $request)
