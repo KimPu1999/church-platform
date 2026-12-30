@@ -10,5 +10,5 @@ mkdir -p "$BACKUP_DIR"
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
 output="$BACKUP_DIR/${PGDATABASE}_${stamp}.dump"
 pg_dump --format=custom --no-owner --file="$output" "$PGDATABASE"
-sha256sum "$output" > "$output.sha256"
+if command -v sha256sum >/dev/null 2>&1; then sha256sum "$output" > "$output.sha256"; else shasum -a 256 "$output" > "$output.sha256"; fi
 echo "Created $output"

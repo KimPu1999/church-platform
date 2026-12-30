@@ -619,6 +619,28 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/mem
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/system-health')->group(function () {
     Route::get('/', [\App\Http\Controllers\SystemHealthController::class, 'show']);
 });
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/system')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\SystemOperationsController::class, 'dashboard']);
+    Route::get('/health', [\App\Http\Controllers\SystemOperationsController::class, 'health']);
+    Route::post('/health/check', [\App\Http\Controllers\SystemOperationsController::class, 'check']);
+    Route::get('/services', [\App\Http\Controllers\SystemOperationsController::class, 'services']);
+    Route::get('/security-alerts', [\App\Http\Controllers\SystemOperationsController::class, 'alerts']);
+    Route::patch('/security-alerts/{id}', [\App\Http\Controllers\SystemOperationsController::class, 'updateAlert']);
+    Route::get('/backups', [\App\Http\Controllers\SystemOperationsController::class, 'backups']);
+    Route::post('/backups', [\App\Http\Controllers\SystemOperationsController::class, 'requestBackup']);
+    Route::get('/backups/{id}', [\App\Http\Controllers\SystemOperationsController::class, 'backup']);
+    Route::post('/backups/{id}/verify', [\App\Http\Controllers\SystemOperationsController::class, 'verifyBackup']);
+    Route::get('/backup-schedules', [\App\Http\Controllers\SystemOperationsController::class, 'schedules']);
+    Route::post('/backup-schedules', [\App\Http\Controllers\SystemOperationsController::class, 'storeSchedule']);
+    Route::get('/restore-tests', [\App\Http\Controllers\SystemOperationsController::class, 'restoreTests']);
+    Route::post('/restore-tests', [\App\Http\Controllers\SystemOperationsController::class, 'requestRestoreTest']);
+    Route::get('/incidents', [\App\Http\Controllers\SystemOperationsController::class, 'incidents']);
+    Route::post('/incidents', [\App\Http\Controllers\SystemOperationsController::class, 'storeIncident']);
+    Route::get('/logs', [\App\Http\Controllers\SystemOperationsController::class, 'logs']);
+    Route::get('/readiness', [\App\Http\Controllers\SystemOperationsController::class, 'readiness']);
+    Route::get('/settings', [\App\Http\Controllers\SystemOperationsController::class, 'settings']);
+    Route::patch('/settings', [\App\Http\Controllers\SystemOperationsController::class, 'updateSettings']);
+});
 Route::get('/v1/health', [\App\Http\Controllers\SystemHealthController::class, 'publicHealth'])->middleware('throttle:30,1');
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin')->group(function () {
     Route::get('/ministries/overview', [\App\Http\Controllers\MinistryManagementController::class, 'overview']);
@@ -634,6 +656,19 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/ministry')->group(function () {
     Route::get('/dashboard', [\App\Http\Controllers\MinistryManagementController::class, 'portal']);
     Route::get('/my-ministries', [\App\Http\Controllers\MinistryManagementController::class, 'portal']);
+});
+
+// Steps 25–30 core workspaces: HR, CRM, archives, worship and analytics.
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin')->group(function () {
+    Route::get('/hr/dashboard', [\App\Http\Controllers\Step2530Controller::class, 'hr']);
+    Route::post('/hr/staff', [\App\Http\Controllers\Step2530Controller::class, 'storeStaff']);
+    Route::get('/crm/dashboard', [\App\Http\Controllers\Step2530Controller::class, 'crm']);
+    Route::post('/crm/visitors', [\App\Http\Controllers\Step2530Controller::class, 'storeVisitor']);
+    Route::get('/documents/dashboard', [\App\Http\Controllers\Step2530Controller::class, 'documents']);
+    Route::post('/documents', [\App\Http\Controllers\Step2530Controller::class, 'storeDocument']);
+    Route::get('/worship/dashboard', [\App\Http\Controllers\Step2530Controller::class, 'worship']);
+    Route::post('/worship/services', [\App\Http\Controllers\Step2530Controller::class, 'storeWorship']);
+    Route::get('/analytics/overview', [\App\Http\Controllers\Step2530Controller::class, 'analytics']);
 });
 
 // Phase 25 media management APIs. Provider credentials remain server-side.

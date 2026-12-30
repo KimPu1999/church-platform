@@ -47,3 +47,37 @@ Terminate HTTPS at Nginx or an approved managed load balancer. Renew certificate
 - `apps/api/vendor/autoload.php` is absent locally until `composer install` runs.
 - No production domain, TLS certificate, secret manager, registry, managed database, or monitoring provider has been supplied.
 - Queue, scheduler, export workers, and live smoke tests require the deployed infrastructure.
+# Production deployment safety
+
+Production rollout is intentionally approval-gated. No real deployment target or credentials are configured in this repository.
+
+## Preflight
+
+    cp .env.production.example .env.production
+    # inject real secrets through the deployment secret manager
+    ./scripts/verify-release.sh
+    ./scripts/deploy-production.sh --plan
+
+The preflight rejects debug mode and placeholder secrets. deploy-production.sh --plan validates Compose and builds images without migrating or starting production services.
+
+## Staging
+
+Create .env.staging from the production example with staging-only credentials, then run:
+
+    ./scripts/deploy-staging.sh
+    STAGING_AUTHORIZED=true ./scripts/deploy-staging.sh
+
+The authorized staging path runs migrations against the configured staging database and starts the Compose services. It never targets the local development database unless explicitly configured to do so.
+
+## Production
+
+After review, backup verification and approval:
+
+    PRODUCTION_AUTHORIZED=true ./scripts/deploy-production.sh --apply
+    APP_URL=https://church.example.org ./scripts/check-health.sh
+
+Database migrations are forward-only during deployment. Rollback restores application images only; migrations are not reversed automatically. Use the documented isolated restore workflow and a forward-compatible fix for schema recovery.
+
+## Runtime services
+
+backend, frontend, postgres, redis, queue-worker, scheduler and nginx are defined in docker-compose.production.yml. Redis has a password and PostgreSQL remains on the private Compose network. TLS certificates are mounted from infrastructure/tls; certificate issuance and DNS remain deployment-provider responsibilities.
