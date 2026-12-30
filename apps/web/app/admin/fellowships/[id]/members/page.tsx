@@ -1,1 +1,1 @@
-import FellowshipPlaceholder from '@/components/fellowship-placeholder'; export default function Page(){return <FellowshipPlaceholder title="Fellowship members" description="Add existing church members, manage roles and preserve annual membership history."/>}
+import { FellowshipDetailPage } from '@/components/fellowship-detail-pages'; export default function Page(){return <FellowshipDetailPage resource="members"/>}

@@ -1,1 +1,1 @@
-import { MemberAnnouncementsPage } from '@/components/member-portal'; export default function Page(){return <MemberAnnouncementsPage/>;}
+import { MemberAnnouncementCenter } from '@/components/member-portal-pages'; export default function Page(){return <MemberAnnouncementCenter/>;}

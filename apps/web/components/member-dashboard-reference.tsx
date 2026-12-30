@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Bell, BookOpen, CalendarDays, ChevronRight, ClipboardCheck, HandCoins, HeartHandshake, House, Image, Layers3, LogOut, Megaphone, Menu, Settings, ShieldAlert, UserRound, Users, X } from 'lucide-react';
+import { Bell, BookOpen, CalendarDays, ChevronRight, ClipboardCheck, HandCoins, HeartHandshake, House, Image, Layers3, LockKeyhole, LogOut, Megaphone, Menu, MessageSquare, Settings, ShieldAlert, ShieldCheck, UserRound, Users, X } from 'lucide-react';
 import { BrandMark } from '@/components/branding';
 import { useAuth } from '@/components/auth';
 import { apiFetch } from '@/lib/api';
@@ -19,9 +19,10 @@ type MemberDashboardData = {
 
 const links = [
   ['Dashboard', '/member/dashboard', House], ['My Profile', '/member/profile', UserRound], ['My Fellowship', '/member/fellowship', Layers3],
-  ['Attendance', '/member/attendance', ClipboardCheck], ['Upcoming Events', '/member/events', CalendarDays], ['Prayer Requests', '/member/prayer-requests', HeartHandshake],
-  ['Announcements', '/member/announcements', Megaphone], ['Gallery', '/member/gallery', Image], ['Sermons', '/member/sermons', BookOpen],
-  ['Giving', '/member/contributions', HandCoins], ['Settings', '/member/settings', Settings],
+  ['My Family', '/member/family', Users], ['My Ministries', '/member/ministries', HeartHandshake], ['Attendance', '/member/attendance', ClipboardCheck],
+  ['Upcoming Events', '/member/events', CalendarDays], ['Prayer Requests', '/member/prayer-requests', HeartHandshake], ['Announcements', '/member/announcements', Megaphone],
+  ['Gallery', '/member/gallery', Image], ['Sermons', '/member/sermons', BookOpen], ['Giving', '/member/contributions', HandCoins], ['Notifications', '/member/notifications', Bell],
+  ['Account Security', '/member/settings/security', ShieldCheck], ['Privacy Settings', '/member/settings/privacy', LockKeyhole], ['Support', '/member/support', MessageSquare], ['Settings', '/member/settings', Settings],
 ] as const;
 
 export function MemberPortalReferenceShell({ children }: { children: ReactNode }) {

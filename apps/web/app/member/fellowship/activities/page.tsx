@@ -1,1 +1,1 @@
-import { MemberPlaceholder } from '@/components/member-portal'; export default function Page(){return <MemberPlaceholder title="Fellowship activities"/>;}
+import { MemberFellowshipActivitiesPage } from '@/components/member-portal-pages'; export default function Page(){return <MemberFellowshipActivitiesPage/>;}

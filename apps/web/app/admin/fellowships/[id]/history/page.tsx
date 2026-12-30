@@ -1,1 +1,1 @@
-import FellowshipPlaceholder from '@/components/fellowship-placeholder'; export default function Page(){return <FellowshipPlaceholder title="Fellowship history" description="Review preserved fellowship, member, leadership and status events with pagination."/>}
+import { FellowshipDetailPage } from '@/components/fellowship-detail-pages'; export default function Page(){return <FellowshipDetailPage resource="history"/>}

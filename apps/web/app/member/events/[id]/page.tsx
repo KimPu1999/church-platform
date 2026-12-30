@@ -1,2 +1,2 @@
-import EventPlaceholder from '@/components/event-placeholder';
-export default async function Page({ params }: { params: Promise<{ id: string }> }) { const { id } = await params; return <EventPlaceholder title={`Member event #${id}`} />; }
+import { MemberEventDetailPage } from '@/components/member-portal-pages';
+export default async function Page({ params }: { params: Promise<{ id: string }> }) { const { id } = await params; return <MemberEventDetailPage id={id} />; }

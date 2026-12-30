@@ -589,8 +589,13 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/mem
     Route::patch('/profile', [\App\Http\Controllers\MemberPortalController::class, 'updateProfile']);
     Route::get('/digital-id', [\App\Http\Controllers\MemberPortalController::class, 'digitalId']);
     Route::get('/family', [\App\Http\Controllers\MemberPortalController::class, 'family']);
+    Route::post('/family/requests', [\App\Http\Controllers\MemberPortalController::class, 'requestFamilyChange']);
     Route::get('/fellowships', [\App\Http\Controllers\MemberPortalController::class, 'fellowships']);
+    Route::get('/ministries', [\App\Http\Controllers\MemberPortalController::class, 'ministries']);
+    Route::get('/giving', [\App\Http\Controllers\MemberPortalController::class, 'giving']);
     Route::get('/attendance/history', [\App\Http\Controllers\MemberPortalController::class, 'attendance']);
+    Route::get('/privacy', [\App\Http\Controllers\MemberPortalController::class, 'privacy']);
+    Route::patch('/privacy', [\App\Http\Controllers\MemberPortalController::class, 'updatePrivacy']);
     Route::get('/settings', [\App\Http\Controllers\MemberPortalController::class, 'settings']);
     Route::patch('/settings', [\App\Http\Controllers\MemberPortalController::class, 'updateSettings']);
 });

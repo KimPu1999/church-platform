@@ -3,21 +3,21 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Bell, BarChart3, CalendarDays, ChevronDown, House, Image, Layers3, LogOut, Megaphone, Menu, Search, Settings, Users, X, type LucideIcon } from 'lucide-react';
+import { Activity, Bell, BarChart3, CalendarDays, ChevronDown, FileText, Globe2, HandCoins, House, Image, Layers3, LogOut, Megaphone, Menu, Search, Settings, ShieldCheck, Users, UsersRound, WalletCards, X, type LucideIcon } from 'lucide-react';
 import { AuthGuard, useAuth } from '@/components/auth';
 import { BrandMark } from '@/components/branding';
 import { apiFetch } from '@/lib/api';
 
 type NavItem = { label: string; href: string; icon: LucideIcon };
-const navItems: NavItem[] = [
-  { label: 'Dashboard', href: '/admin/dashboard', icon: House },
-  { label: 'Members', href: '/admin/members', icon: Users },
-  { label: 'Fellowships', href: '/admin/fellowships', icon: Layers3 },
-  { label: 'Announcements', href: '/admin/announcements', icon: Megaphone },
-  { label: 'Events', href: '/admin/events', icon: CalendarDays },
-  { label: 'Gallery', href: '/admin/gallery', icon: Image },
-  { label: 'Reports', href: '/admin/reports', icon: BarChart3 },
-  { label: 'Settings', href: '/admin/settings', icon: Settings },
+type NavSection = { label?: string; items: NavItem[] };
+const navSections: NavSection[] = [
+  { items: [{ label: 'Dashboard', href: '/admin/dashboard', icon: House }] },
+  { label: 'Church Management', items: [{ label: 'Members', href: '/admin/members', icon: Users }, { label: 'Households', href: '/admin/families', icon: UsersRound }, { label: 'Fellowships', href: '/admin/fellowships', icon: Layers3 }, { label: 'Fellowship Years', href: '/admin/fellowships/years', icon: CalendarDays }, { label: 'Attendance', href: '/admin/attendance', icon: BarChart3 }, { label: 'Ministries', href: '/admin/ministries', icon: HandCoins }] },
+  { label: 'Activities', items: [{ label: 'Announcements', href: '/admin/announcements', icon: Megaphone }, { label: 'Events', href: '/admin/events', icon: CalendarDays }, { label: 'Sermons', href: '/admin/sermons', icon: FileText }, { label: 'Gallery', href: '/admin/gallery', icon: Image }, { label: 'Prayer Requests', href: '/admin/prayer-requests', icon: HandCoins }] },
+  { label: 'Finance', items: [{ label: 'Giving', href: '/admin/finance/donations', icon: WalletCards }, { label: 'Donations', href: '/admin/finance/donations', icon: HandCoins }, { label: 'Reports', href: '/admin/reports', icon: BarChart3 }] },
+  { label: 'Church Office', items: [{ label: 'Visitors', href: '/admin/visits', icon: Users }, { label: 'Contact Requests', href: '/admin/website/contact', icon: FileText }, { label: 'Applications', href: '/admin/members', icon: FileText }] },
+  { label: 'Website', items: [{ label: 'Website CMS', href: '/admin/website', icon: Globe2 }, { label: 'Branding', href: '/admin/website/branding', icon: Image }] },
+  { label: 'Administration', items: [{ label: 'Users', href: '/admin/users', icon: Users }, { label: 'Roles & Permissions', href: '/admin/roles', icon: ShieldCheck }, { label: 'Security & MFA', href: '/admin/settings/mfa', icon: ShieldCheck }, { label: 'Audit Logs', href: '/admin/audit-logs', icon: FileText }, { label: 'Settings', href: '/admin/settings', icon: Settings }, { label: 'System Health', href: '/admin/system-health', icon: Activity }] },
 ];
 type SearchResult = { id: number; title: string; type: string; href: string };
 type NotificationRow = { id: number; type?: string; read_at?: string | null; data?: { title?: string; message?: string; body?: string } };
@@ -71,7 +71,7 @@ function AdminShell({ children }: { children: ReactNode }) {
     <button className={`fixed inset-0 z-30 bg-black/30 md:hidden ${open ? 'block' : 'hidden'}`} aria-label="Close navigation" onClick={() => setOpen(false)} />
     <aside className={`fixed inset-y-0 left-0 z-40 flex w-[278px] flex-col border-r border-[#D5D7DA] bg-white transition-transform dark:border-slate-700 dark:bg-slate-900 ${open ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
       <div className="border-b border-[#D5D7DA] px-5 pb-5 pt-6"><div className="flex justify-end md:hidden"><button aria-label="Close navigation" onClick={() => setOpen(false)}><X className="h-5 w-5 text-ybc-black" /></button></div><Link href="/admin/dashboard" onClick={() => setOpen(false)} className="flex flex-col items-center"><BrandMark variant="compact" size="large" /><span className="mt-4 text-center text-[25px] font-extrabold leading-[1.05] text-ybc-black dark:text-white">Yangon<br />Baptist Church</span><span className="mt-2 text-[10px] font-bold uppercase tracking-[.2em] text-ybc-muted">YBC Admin</span></Link></div>
-      <nav className="flex-1 space-y-1 overflow-y-auto px-4 py-5">{navItems.map(({ label, href, icon: Icon }) => { const active = pathname === href || (href !== '/admin/dashboard' && pathname.startsWith(`${href}/`)); return <Link key={href} href={href} onClick={() => setOpen(false)} className={`flex h-[50px] items-center gap-4 rounded-lg px-4 text-[15px] font-semibold transition ${active ? 'bg-ybc-red text-white' : 'text-ybc-black hover:bg-[#F1F2F3] dark:text-slate-200 dark:hover:bg-slate-800'}`}><Icon className="h-6 w-6" />{label}</Link>; })}</nav>
+      <nav className="flex-1 space-y-4 overflow-y-auto px-4 py-5">{navSections.map((section, index) => <div key={section.label ?? `section-${index}`}>{section.label && <p className="mb-2 px-4 text-[10px] font-extrabold uppercase tracking-[.18em] text-ybc-muted">{section.label}</p>}{section.items.map(({ label, href, icon: Icon }) => { const active = pathname === href || (href !== '/admin/dashboard' && pathname.startsWith(`${href}/`)); return <Link key={href} href={href} onClick={() => setOpen(false)} className={`mb-1 flex min-h-[44px] items-center gap-4 rounded-lg px-4 text-[14px] font-semibold transition ${active ? 'bg-ybc-red text-white' : 'text-ybc-black hover:bg-[#F1F2F3] dark:text-slate-200 dark:hover:bg-slate-800'}`}><Icon className="h-5 w-5" />{label}</Link>; })}</div>)}</nav>
       <div className="border-t border-[#D5D7DA] p-4"><div className="flex items-center gap-3 rounded-lg bg-[#F1F2F3] p-3 dark:bg-slate-800"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ybc-red text-sm font-bold text-white">{user?.name?.[0]?.toUpperCase() ?? 'A'}</span><div className="min-w-0"><p className="truncate text-sm font-bold text-ybc-black dark:text-white">{user?.name ?? 'Administrator'}</p><p className="truncate text-xs text-ybc-muted">{user?.auth_role?.replaceAll('_', ' ') ?? 'Admin'}</p></div></div><button onClick={() => void signOut()} className="mt-3 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-ybc-black hover:bg-red-50 hover:text-ybc-red"><LogOut className="h-4 w-4" />Sign out</button></div>
     </aside>
     <div className="min-w-0 md:pl-[278px]"><header className="sticky top-0 z-20 flex h-[74px] items-center gap-4 border-b border-[#D5D7DA] bg-white px-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:px-6 lg:px-8">

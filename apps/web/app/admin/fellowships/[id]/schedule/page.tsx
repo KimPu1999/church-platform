@@ -1,1 +1,1 @@
-import FellowshipPlaceholder from '@/components/fellowship-placeholder'; export default function Page(){return <FellowshipPlaceholder title="Meeting schedules" description="Manage recurring schedules, timezone, venue and schedule exceptions."/>}
+import { FellowshipDetailPage } from '@/components/fellowship-detail-pages'; export default function Page(){return <FellowshipDetailPage resource="schedule"/>}

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\MemberAccountResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -17,7 +18,7 @@ class MinistryManagementController extends Controller
     public function categories(Request $request) { $this->permission($request,'ministries.view'); return response()->json(['data'=>DB::table('ministry_categories')->where('status','active')->orderBy('display_order')->get()]); }
     public function committees(Request $request) { $this->permission($request,'committees.view'); return response()->json(['data'=>DB::table('committees')->where('status','active')->orderBy('name')->paginate(25)]); }
     public function leadership(Request $request) { $this->permission($request,'leadership.view'); return response()->json(['data'=>DB::table('church_leadership_terms')->join('members','members.id','=','church_leadership_terms.member_id')->where('church_leadership_terms.status','active')->select('church_leadership_terms.*','members.first_name','members.last_name','members.member_no')->get()]); }
-    public function portal(Request $request) { $this->permission($request,'ministry.portal.view'); $memberId=$request->user()->member_id; abort_unless($memberId,403,'Your account is not linked to a member record.'); return response()->json(['data'=>DB::table('ministry_members')->join('ministries','ministries.id','=','ministry_members.ministry_id')->where('member_id',$memberId)->where('ministry_members.status','active')->select('ministries.id','ministries.name','ministries.name_my','ministry_members.role','ministry_members.joined_on')->get()]); }
+    public function portal(Request $request) { $this->permission($request,'ministry.portal.view'); $member = app(MemberAccountResolver::class)->resolve($request->user()); abort_unless($member,403,'Your account is not linked to a member record.'); return response()->json(['data'=>DB::table('ministry_members')->join('ministries','ministries.id','=','ministry_members.ministry_id')->where('member_id',$member->id)->where('ministry_members.status','active')->select('ministries.id','ministries.name','ministries.name_my','ministry_members.role','ministry_members.joined_on')->get()]); }
     private function assertMinistry(int $id): void { abort_unless(DB::table('ministries')->where('id',$id)->exists(),404,'Ministry not found.'); }
     private function permission(Request $request,string $permission): void { abort_unless($request->user()?->hasPermission($permission),403,'You do not have permission to manage ministries.'); }
 }

@@ -52,7 +52,59 @@ class MemberPortalController extends Controller
 
     public function family(Request $request) { return response()->json(['data' => $this->member($request)->family?->load('members')]); }
     public function fellowships(Request $request) { return response()->json(['data' => $this->member($request)->fellowships()->with('fellowship')->get()]); }
-    public function attendance(Request $request) { return response()->json(['data' => DB::table('attendance')->where('member_id', $this->member($request)->id)->latest()->paginate(25)]); }
+
+    public function ministries(Request $request)
+    {
+        $member = $this->member($request);
+        abort_unless(Schema::hasTable('ministry_members'), 404, 'Ministry records are not available.');
+        return response()->json(['data' => DB::table('ministry_members')->join('ministries', 'ministries.id', '=', 'ministry_members.ministry_id')->where('ministry_members.member_id', $member->id)->where('ministry_members.status', 'active')->select('ministries.id', 'ministries.name', 'ministries.name_my', 'ministries.description', 'ministry_members.role', 'ministry_members.joined_on')->orderBy('ministries.name')->get()]);
+    }
+
+    public function giving(Request $request)
+    {
+        $member = $this->member($request);
+        abort_unless(Schema::hasTable('finance_donations'), 404, 'Giving records are not available.');
+        $rows = DB::table('finance_donations')->where('member_id', $member->id)->where('anonymous', false)->whereIn('status', ['submitted', 'approved', 'verified', 'posted', 'rejected'])->select(['id', 'reference', 'donation_date', 'amount', 'currency', 'donation_type', 'status', 'created_at'])->latest('donation_date')->paginate(25);
+        $confirmed = DB::table('finance_donations')->where('member_id', $member->id)->where('anonymous', false)->whereIn('status', ['verified', 'posted'])->sum('amount');
+        return response()->json(['data' => ['summary' => ['confirmed_total' => $confirmed, 'currency' => $rows->first()?->currency ?? 'MMK'], 'records' => $rows]]);
+    }
+
+    public function privacy(Request $request)
+    {
+        $member = $this->member($request);
+        abort_unless(Schema::hasTable('member_privacy_preferences'), 404, 'Privacy preferences are not available.');
+        $row = DB::table('member_privacy_preferences')->where('member_id', $member->id)->first();
+        return response()->json(['data' => $row ?? ['directory_visible' => false, 'show_contact' => false, 'show_photo' => false]]);
+    }
+
+    public function updatePrivacy(Request $request)
+    {
+        $member = $this->member($request);
+        $data = $request->validate(['directory_visible' => 'boolean', 'show_contact' => 'boolean', 'show_photo' => 'boolean']);
+        DB::table('member_privacy_preferences')->updateOrInsert(['member_id' => $member->id], [...$data, 'updated_at' => now(), 'created_at' => now()]);
+        return $this->privacy($request);
+    }
+
+    public function requestFamilyChange(Request $request)
+    {
+        $member = $this->member($request);
+        $data = $request->validate(['request_type' => 'required|in:add_member,correction,remove_member', 'details' => 'required|string|max:3000']);
+        abort_unless(Schema::hasTable('member_update_requests'), 404, 'Family requests are not available.');
+        $id = DB::table('member_update_requests')->insertGetId(['member_id' => $member->id, 'requested_by' => $request->user()->id, 'requested_changes' => json_encode(['request_type' => $data['request_type'], 'details' => $data['details']]), 'status' => 'pending', 'created_at' => now(), 'updated_at' => now()]);
+        return response()->json(['data' => DB::table('member_update_requests')->find($id)], 201);
+    }
+
+    public function attendance(Request $request)
+    {
+        $member = $this->member($request);
+        if (Schema::hasTable('attendance_records') && Schema::hasTable('attendance_sessions')) {
+            $query = DB::table('attendance_records')->join('attendance_sessions', 'attendance_sessions.id', '=', 'attendance_records.attendance_session_id')->leftJoin('attendance_types', 'attendance_types.id', '=', 'attendance_sessions.attendance_type_id')->where('attendance_records.member_id', $member->id)->select('attendance_records.id', 'attendance_records.status', 'attendance_records.check_in_at', 'attendance_sessions.session_date as date', 'attendance_sessions.session_name as activity', 'attendance_types.name as activity_type')->latest('attendance_sessions.session_date');
+            if ($request->filled('from')) $query->whereDate('attendance_sessions.session_date', '>=', $request->date('from'));
+            if ($request->filled('to')) $query->whereDate('attendance_sessions.session_date', '<=', $request->date('to'));
+            return response()->json(['data' => $query->paginate(min($request->integer('per_page', 25), 100))]);
+        }
+        return response()->json(['data' => DB::table('attendance')->where('member_id', $member->id)->latest()->paginate(25)]);
+    }
 
     public function announcements(Request $request)
     {
@@ -121,6 +173,11 @@ class MemberPortalController extends Controller
 
     private function attendanceSummary(Member $member): array
     {
+        if (Schema::hasTable('attendance_records') && Schema::hasTable('attendance_sessions')) {
+            $query = DB::table('attendance_records')->join('attendance_sessions', 'attendance_sessions.id', '=', 'attendance_records.attendance_session_id')->where('attendance_records.member_id', $member->id);
+            $series = (clone $query)->where('attendance_sessions.session_date', '>=', now()->subMonths(5)->startOfMonth())->selectRaw("DATE_TRUNC('month', attendance_sessions.session_date) as month, COUNT(*) as total, COUNT(*) FILTER (WHERE attendance_records.status IN ('present', 'checked_in')) as present")->groupByRaw("DATE_TRUNC('month', attendance_sessions.session_date)")->orderBy('month')->get();
+            return ['total' => (clone $query)->count(), 'present' => (clone $query)->whereIn('attendance_records.status', ['present', 'checked_in'])->count(), 'recent' => (clone $query)->select('attendance_records.*')->latest('attendance_sessions.session_date')->limit(5)->get(), 'series' => $series];
+        }
         $query = DB::table('attendance')->where('member_id', $member->id);
         $series = Schema::hasTable('events') ? DB::table('attendance')->join('events', 'events.id', '=', 'attendance.event_id')->where('attendance.member_id', $member->id)->where('events.starts_at', '>=', now()->subMonths(5)->startOfMonth())->selectRaw("DATE_TRUNC('month', events.starts_at) as month, COUNT(*) as total, COUNT(*) FILTER (WHERE attendance.status IN ('present', 'checked_in')) as present")->groupByRaw("DATE_TRUNC('month', events.starts_at)")->orderBy('month')->get() : collect();
         return ['total' => (clone $query)->count(), 'present' => (clone $query)->whereIn('status', ['present', 'checked_in'])->count(), 'recent' => (clone $query)->latest()->limit(5)->get(), 'series' => $series];

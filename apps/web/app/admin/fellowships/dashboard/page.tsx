@@ -1,2 +1,2 @@
-import { FellowshipManagementPage } from '@/components/fellowship-management';
-export default function FellowshipDashboardPage(){return <FellowshipManagementPage/>}
+import { FellowshipDashboardPage } from '@/components/fellowship-admin-pages';
+export default function FellowshipDashboardRoute(){return <FellowshipDashboardPage/>}
