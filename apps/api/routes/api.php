@@ -747,6 +747,18 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::post('/years/{year}/close', [\App\Http\Controllers\FinanceManagementController::class, 'closeYear']);
     Route::post('/accounts', [\App\Http\Controllers\FinanceManagementController::class, 'storeAccount']);
     Route::post('/funds', [\App\Http\Controllers\FinanceManagementController::class, 'storeFund']);
+    Route::get('/journals', [\App\Http\Controllers\FinanceManagementController::class, 'journals']);
+    Route::post('/journals', [\App\Http\Controllers\FinanceManagementController::class, 'storeJournal']);
+    Route::post('/journals/{journal}/post', [\App\Http\Controllers\FinanceManagementController::class, 'postJournal']);
+    Route::post('/journals/{journal}/reverse', [\App\Http\Controllers\FinanceManagementController::class, 'reverseJournal']);
+    Route::get('/ledger', [\App\Http\Controllers\FinanceManagementController::class, 'ledger']);
+    Route::get('/trial-balance', [\App\Http\Controllers\FinanceManagementController::class, 'trialBalance']);
+    Route::get('/payment-requests', [\App\Http\Controllers\FinanceManagementController::class, 'paymentRequests']);
+    Route::post('/payment-requests', [\App\Http\Controllers\FinanceManagementController::class, 'storePaymentRequest']);
+    Route::post('/payment-requests/{id}/approve', [\App\Http\Controllers\FinanceManagementController::class, 'approvePaymentRequest']);
+    Route::get('/statements', [\App\Http\Controllers\FinanceManagementController::class, 'statements']);
+    Route::post('/reconciliations', [\App\Http\Controllers\FinanceManagementController::class, 'storeReconciliation']);
+    Route::post('/reconciliations/{id}/complete', [\App\Http\Controllers\FinanceManagementController::class, 'completeReconciliation']);
     Route::get('/{type}', [\App\Http\Controllers\FinanceManagementController::class, 'index']);
     Route::post('/{type}', [\App\Http\Controllers\FinanceManagementController::class, 'storeTransaction']);
     Route::post('/offerings/batches', [\App\Http\Controllers\FinanceManagementController::class, 'storeOffering']);
@@ -865,6 +877,47 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::get('/worship/dashboard', [\App\Http\Controllers\Step2530Controller::class, 'worship']);
     Route::post('/worship/services', [\App\Http\Controllers\Step2530Controller::class, 'storeWorship']);
     Route::get('/analytics/overview', [\App\Http\Controllers\Step2530Controller::class, 'analytics']);
+});
+
+// Step 44–45 finance journal and HR/payroll contracts.
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/hr')->group(function () {
+    Route::get('/overview', [\App\Http\Controllers\Step2530Controller::class, 'hrOverview']);
+    Route::get('/staff', [\App\Http\Controllers\Step2530Controller::class, 'staff']);
+    Route::post('/staff', [\App\Http\Controllers\Step2530Controller::class, 'storeStaff']);
+    Route::get('/staff/{staff}', [\App\Http\Controllers\Step2530Controller::class, 'showStaff']);
+    Route::patch('/staff/{staff}', [\App\Http\Controllers\Step2530Controller::class, 'updateStaff']);
+    Route::get('/departments', [\App\Http\Controllers\Step2530Controller::class, 'departments']);
+    Route::post('/departments', [\App\Http\Controllers\Step2530Controller::class, 'storeDepartment']);
+    Route::get('/attendance', [\App\Http\Controllers\Step2530Controller::class, 'attendance']);
+    Route::post('/attendance', [\App\Http\Controllers\Step2530Controller::class, 'recordAttendance']);
+    Route::post('/attendance/corrections/{attendance}/approve', [\App\Http\Controllers\Step2530Controller::class, 'recordAttendance']);
+    Route::get('/leave-requests', [\App\Http\Controllers\Step2530Controller::class, 'leaveRequests']);
+    Route::post('/leave-requests/{leave}/{action}', [\App\Http\Controllers\Step2530Controller::class, 'leaveAction']);
+    Route::get('/reports', [\App\Http\Controllers\Step2530Controller::class, 'hrOverview']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/payroll')->group(function () {
+    Route::get('/runs', [\App\Http\Controllers\Step2530Controller::class, 'payrollRuns']);
+    Route::post('/runs', [\App\Http\Controllers\Step2530Controller::class, 'storePayrollRun']);
+    Route::post('/runs/{run}/calculate', [\App\Http\Controllers\Step2530Controller::class, 'calculatePayroll']);
+    Route::post('/runs/{run}/{action}', [\App\Http\Controllers\Step2530Controller::class, 'payrollAction']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/staff')->group(function () {
+    Route::get('/me', [\App\Http\Controllers\Step2530Controller::class, 'staffMe']);
+    Route::get('/attendance', [\App\Http\Controllers\Step2530Controller::class, 'staffAttendance']);
+    Route::post('/attendance/check-in', [\App\Http\Controllers\Step2530Controller::class, 'checkIn']);
+    Route::post('/attendance/check-out', [\App\Http\Controllers\Step2530Controller::class, 'checkOut']);
+    Route::get('/leave-balances', [\App\Http\Controllers\Step2530Controller::class, 'staffLeaveBalances']);
+    Route::post('/leave-requests', [\App\Http\Controllers\Step2530Controller::class, 'storeStaffLeaveRequest']);
+    Route::get('/leave-requests', [\App\Http\Controllers\Step2530Controller::class, 'staffLeaveRequests']);
+    Route::get('/timesheets', [\App\Http\Controllers\Step2530Controller::class, 'staffTimesheets']);
+    Route::post('/timesheets', [\App\Http\Controllers\Step2530Controller::class, 'storeStaffTimesheet']);
+    Route::get('/payslips', [\App\Http\Controllers\Step2530Controller::class, 'staffPayslips']);
+    Route::get('/payslips/{payslip}/download', [\App\Http\Controllers\Step2530Controller::class, 'downloadPayslip']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/manager')->group(function () {
+    Route::get('/staff', [\App\Http\Controllers\Step2530Controller::class, 'managerStaff']);
+    Route::get('/leave-requests', [\App\Http\Controllers\Step2530Controller::class, 'managerLeaveRequests']);
+    Route::get('/timesheets', [\App\Http\Controllers\Step2530Controller::class, 'managerTimesheets']);
 });
 
 // Phase 25 media management APIs. Provider credentials remain server-side.
