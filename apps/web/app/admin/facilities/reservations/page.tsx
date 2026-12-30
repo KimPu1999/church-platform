@@ -1,2 +1,2 @@
-import { FacilityPlaceholder } from '@/components/facility-operations';
-export default function Page(){return <FacilityPlaceholder title="Room reservations" description="Manage booking requests, approvals and conflict checks using the existing venue booking records."/>;}
+import { FacilityBookingsPage } from '@/components/step-22-24-workspaces';
+export default function Page(){return <FacilityBookingsPage/>;}
