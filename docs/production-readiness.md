@@ -1,5 +1,25 @@
 # Production readiness
 
+Status: Ready with conditions. The frontend typecheck, lint, production build,
+frontend tests, PHP syntax checks and shell syntax checks pass locally. This is
+not a production approval: the isolated PostgreSQL test database, Docker image
+build, backup restore drill, external mail/SMS providers, HTTPS/DNS and real
+authentication UAT still require an operator environment.
+
+## Verified locally
+
+- Laravel health endpoints respond at `/api/health` and `/api/v1/health`.
+- Public homepage, admin shell and member login shell return HTTP 200 while the
+  local services are running.
+- Protected admin APIs reject unauthenticated requests with HTTP 401.
+- `npm run typecheck`, `npm run lint`, `npm run build`, `npm test -- --run`,
+  `php -l` and `bash -n scripts/*.sh` have passed.
+- PHP feature tests were attempted, but the sandbox could not connect to the
+  configured PostgreSQL test endpoint. No database reset or destructive
+  migration was run.
+
+## Operator verification still required
+
 - [ ] Composer dependencies installed and locked
 - [ ] Laravel feature/security tests pass
 - [ ] PostgreSQL migrations tested on a disposable database
@@ -12,3 +32,7 @@
 - [ ] Error monitoring and alerting configured
 - [ ] PDF/XLSX/CSV workers and private download authorization verified
 - [ ] TypeScript and Next production build pass
+
+Use the locked dependency installs (`composer install` and `npm ci`) and run
+the release checklist against an isolated staging database before changing
+any production data.

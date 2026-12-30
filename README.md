@@ -65,7 +65,7 @@ Start both local services with the recovery script:
 ./scripts/start-local.sh
 ```
 
-The script uses file sessions/cache and synchronous queues, so Redis is not required. It defaults to PostgreSQL at `127.0.0.1:5432`; use `CHURCH_DB_PORT=5433 ./scripts/start-local.sh` when that is the port your local PostgreSQL actually uses.
+The script uses file sessions/cache and synchronous queues, so Redis is not required. It reads the API port from `apps/api/.env` (`APP_URL`) and falls back to `8000`; set `CHURCH_API_PORT` to override it. It defaults to PostgreSQL at `127.0.0.1:5432`; use `CHURCH_DB_PORT=5433 ./scripts/start-local.sh` when that is the port your local PostgreSQL actually uses.
 
 To start the frontend separately:
 

@@ -5,11 +5,16 @@ project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 api_dir="$project_root/apps/api"
 web_dir="$project_root/apps/web"
 api_host="${CHURCH_API_HOST:-127.0.0.1}"
-api_port="${CHURCH_API_PORT:-8000}"
+api_port="${CHURCH_API_PORT:-}"
 web_host="${CHURCH_WEB_HOST:-localhost}"
 web_port="${CHURCH_WEB_PORT:-3000}"
 db_host="${CHURCH_DB_HOST:-127.0.0.1}"
 db_port="${CHURCH_DB_PORT:-5432}"
+
+if [[ -z "$api_port" && -f "$api_dir/.env" ]]; then
+  api_port="$(sed -nE 's#^APP_URL=https?://[^:/]+:([0-9]+).*#\1#p' "$api_dir/.env" | head -n 1)"
+fi
+api_port="${api_port:-8000}"
 
 port_is_listening() {
   command -v lsof >/dev/null 2>&1 && lsof -nP -iTCP:"$1" -sTCP:LISTEN -t >/dev/null 2>&1

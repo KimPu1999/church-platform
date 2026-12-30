@@ -43,8 +43,8 @@ Terminate HTTPS at Nginx or an approved managed load balancer. Renew certificate
 
 ## Current blockers
 
-- Docker is not installed in the current development environment, so image builds and Compose validation cannot be executed here.
-- `apps/api/vendor/autoload.php` is absent locally until `composer install` runs.
+- Docker is not installed in the current development environment, so image builds and Compose validation cannot be executed here. Run the Compose checks on the deployment host before rollout.
+- The local development dependencies are currently installed, but a fresh deployment must run the locked Composer/npm installs from the Dockerfiles.
 - No production domain, TLS certificate, secret manager, registry, managed database, or monitoring provider has been supplied.
 - Queue, scheduler, export workers, and live smoke tests require the deployed infrastructure.
 # Production deployment safety

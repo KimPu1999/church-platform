@@ -1,2 +1,2 @@
-import { DynamicHomepage } from '@/components/dynamic-homepage';
-export default function HomePage() { return <DynamicHomepage />; }
+import { PublicHomepageRedesign } from '@/components/public-homepage-redesign';
+export default function HomePage() { return <PublicHomepageRedesign />; }
