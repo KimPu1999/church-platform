@@ -20,7 +20,7 @@ export function MemberPortalShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const { user, logout } = useAuth();
-  return <div className="min-h-screen bg-[#f5f6f8] dark:bg-slate-950">
+  return <div className="min-h-screen overflow-x-hidden bg-[#f5f6f8] dark:bg-slate-950">
     <aside className={`fixed inset-y-0 left-0 z-40 w-72 border-r border-slate-200 bg-white p-5 transition-transform dark:border-slate-800 dark:bg-slate-900 ${open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
       <div className="flex items-center justify-between"><Link href="/member/dashboard" className="flex items-center"><BrandMark /></Link><button className="lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X className="h-5 w-5" /></button></div>
       <p className="mt-1 text-xs text-slate-500">{user?.name ?? 'Church member'}</p>
@@ -28,7 +28,7 @@ export function MemberPortalShell({ children }: { children: React.ReactNode }) {
       <button onClick={() => void logout()} className="mt-8 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50"><LogOut className="h-4 w-4" />Sign out</button>
     </aside>
     {open && <button className="fixed inset-0 z-30 bg-slate-950/40 lg:hidden" onClick={() => setOpen(false)} aria-label="Close navigation" />}
-    <div className="lg:pl-72"><header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-5 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90"><button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></button><div className="hidden text-sm font-semibold text-ybc-burgundy lg:block dark:text-white">YBC Member Portal</div><div className="flex items-center gap-3"><Link href="/member/notifications" className="rounded-xl p-2 text-slate-500 hover:bg-slate-100" aria-label="Notifications"><Bell className="h-5 w-5" /></Link><span className="hidden text-sm text-slate-500 sm:block">{user?.email}</span></div></header><main className="p-5 md:p-8">{children}</main></div>
+    <div className="min-w-0 lg:pl-72"><header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 sm:px-5 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90"><button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu /></button><div className="hidden text-sm font-semibold text-ybc-burgundy lg:block dark:text-white">YBC Member Portal</div><div className="flex min-w-0 items-center gap-2 sm:gap-3"><Link href="/member/notifications" className="rounded-xl p-2 text-slate-500 hover:bg-slate-100" aria-label="Notifications"><Bell className="h-5 w-5" /></Link><span className="hidden max-w-[42vw] truncate text-sm text-slate-500 sm:block">{user?.email}</span></div></header><main className="min-w-0 p-4 sm:p-5 md:p-8">{children}</main></div>
   </div>;
 }
 

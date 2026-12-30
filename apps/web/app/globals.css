@@ -2,9 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; --ybc-primary: #58152D; --ybc-secondary: #350D20; --ybc-accent: #C99A45; --ybc-background: #FAF7F2; --ybc-dark-background: #21131B; }
+:root { color-scheme: light; --ybc-primary: 200 16 46; --ybc-red-hover: 165 13 37; --ybc-yellow: 255 208 0; --ybc-white: 255 255 255; --ybc-black: 17 17 17; --ybc-secondary: 165 13 37; --ybc-accent: 255 208 0; --ybc-background: 255 255 255; --ybc-dark-background: 17 17 17; }
 :root.dark { color-scheme: dark; }
 * { border-color: #e7e1d5; }
 html { scroll-behavior: smooth; }
-body { background-color: var(--ybc-background); @apply text-ink antialiased; }
-.dark body { @apply bg-slate-950 text-slate-100; }
+body { min-width: 320px; overflow-x: hidden; background-color: rgb(var(--ybc-background)); color: rgb(var(--ybc-black)); @apply antialiased; }
+.dark body { background-color: rgb(var(--ybc-dark-background)); color: rgb(var(--ybc-white)); }

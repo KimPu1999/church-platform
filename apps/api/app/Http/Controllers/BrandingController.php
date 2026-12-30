@@ -46,7 +46,7 @@ class BrandingController extends Controller
     private function values(): array
     {
         $stored = DB::table('church_settings')->whereIn('key', collect(self::KEYS)->map(fn ($key) => 'branding.'.$key)->all())->pluck('value', 'key')->map(fn ($value) => json_decode($value, true))->all();
-        $defaults = ['church_name' => 'Yangon Baptist Church', 'short_name' => 'YBC', 'platform_name' => 'YBC Church Platform', 'admin_name' => 'YBC Admin Dashboard', 'member_name' => 'YBC Member Portal', 'primary_color' => '#58152D', 'secondary_color' => '#350D20', 'accent_color' => '#C99A45', 'background_color' => '#FAF7F2', 'card_color' => '#FFFFFF', 'text_color' => '#222127', 'dark_background_color' => '#21131B', 'logo_url' => null, 'dark_logo_url' => null, 'favicon_url' => null, 'login_background_url' => null];
+        $defaults = ['church_name' => 'Yangon Baptist Church', 'short_name' => 'YBC', 'platform_name' => 'YBC Church Platform', 'admin_name' => 'YBC Admin Dashboard', 'member_name' => 'YBC Member Portal', 'primary_color' => '#C8102E', 'secondary_color' => '#A50D25', 'accent_color' => '#FFD000', 'background_color' => '#FFFFFF', 'card_color' => '#FFFFFF', 'text_color' => '#111111', 'dark_background_color' => '#111111', 'logo_url' => null, 'dark_logo_url' => null, 'favicon_url' => null, 'login_background_url' => null];
         foreach ($stored as $key => $value) $defaults[str_replace('branding.', '', $key)] = $value;
         return $defaults;
     }
