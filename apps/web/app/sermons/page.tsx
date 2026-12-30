@@ -1,7 +1,3 @@
-import Link from 'next/link';
-import { Play } from 'lucide-react';
-import { sermons } from '@/lib/site-data';
-import { Card } from '@/components/ui';
-import { PageBanner, PublicShell, SectionHeading } from '@/components/site';
-export const metadata = { title: 'Sermons', description: 'Watch and listen to recent sermons from Yangon Baptist Church.' };
-export default function SermonsPage() { return <PublicShell><PageBanner eyebrow="Words of hope" title="Sermons for the journey." description="Messages to help you find courage, clarity, and hope for the week ahead." /><main className="mx-auto max-w-7xl px-5 py-16 lg:px-8"><SectionHeading eyebrow="Latest messages" title="Watch and listen" /><div className="grid gap-6 md:grid-cols-3">{sermons.map(sermon => <Card key={sermon.slug} className="overflow-hidden p-0"><div className="relative"><img src={sermon.image} alt="" className="h-48 w-full object-cover" /><span className="absolute bottom-4 left-4 grid h-11 w-11 place-items-center rounded-full bg-ybc-gold text-ybc-burgundy shadow-lg"><Play className="h-4 w-4 fill-current" /></span></div><div className="p-5"><p className="text-xs font-bold uppercase tracking-wider text-ybc-gold">{sermon.scripture}</p><h2 className="mt-2 text-xl font-bold text-ybc-burgundy dark:text-white">{sermon.title}</h2><p className="mt-3 text-sm text-slate-500">{sermon.speaker} · {new Date(sermon.date).toLocaleDateString('en-US', { dateStyle: 'medium' })}</p><Link href={`/sermons/${sermon.slug}`} className="mt-5 inline-block text-sm font-bold text-ybc-gold">Watch or listen →</Link></div></Card>)}</div></main></PublicShell>; }
+import { SermonsPublicPage } from '@/components/public-programmes';
+export const metadata = { title: 'Sermons', description: 'Published sermons from Yangon Baptist Church.' };
+export default function SermonsPage() { return <SermonsPublicPage />; }

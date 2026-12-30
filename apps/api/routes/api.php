@@ -322,6 +322,7 @@ Route::prefix('v1/public')->middleware('throttle:30,1')->group(function () {
     Route::get('/services', [\App\Http\Controllers\PublicController::class, 'schedules']);
     Route::get('/pages/{slug}', [\App\Http\Controllers\WebsiteManagementController::class, 'publicPage']);
     Route::get('/ministries', [\App\Http\Controllers\WebsiteManagementController::class, 'publicMinistries']);
+    Route::get('/ministries/{slug}', [\App\Http\Controllers\WebsiteManagementController::class, 'publicMinistry']);
     Route::post('/visit-requests', [\App\Http\Controllers\WebsiteManagementController::class, 'storeVisitRequest']);
 });
 
@@ -481,6 +482,7 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/fel
 Route::prefix('v1/public')->middleware('throttle:30,1')->group(function () {
     Route::get('/events', [\App\Http\Controllers\EventManagementController::class, 'publicEvents']);
     Route::get('/events/{slug}', [\App\Http\Controllers\EventManagementController::class, 'publicEvent']);
+    Route::post('/events/{slug}/register', [\App\Http\Controllers\EventManagementController::class, 'publicRegister']);
     Route::get('/worship-services', [\App\Http\Controllers\EventManagementController::class, 'publicWorshipSchedules']);
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin')->group(function () {
