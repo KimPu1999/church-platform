@@ -2,9 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; }
+:root { color-scheme: light; --ybc-primary: #58152D; --ybc-secondary: #350D20; --ybc-accent: #C99A45; --ybc-background: #FAF7F2; --ybc-dark-background: #21131B; }
 :root.dark { color-scheme: dark; }
 * { border-color: #e7e1d5; }
 html { scroll-behavior: smooth; }
-body { @apply bg-ivory text-ink antialiased; }
+body { background-color: var(--ybc-background); @apply text-ink antialiased; }
 .dark body { @apply bg-slate-950 text-slate-100; }

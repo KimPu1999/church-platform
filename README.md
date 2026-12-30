@@ -101,6 +101,10 @@ Open `http://localhost:3000`. Login is at `/login`, registration is at `/registe
 
 Core API endpoints include `/api/v1/auth/register`, `/api/v1/auth/login`, `/api/v1/auth/logout`, `/api/v1/auth/me`, `/api/v1/admin/dashboard`, `/api/v1/members`, `/api/v1/members/dashboard`, and `/api/v1/admin/settings`. Super Admin settings also use `/api/v1/admin/security/policies` and `/api/v1/admin/security/audit-logs`; MFA uses `/api/v1/auth/mfa/enroll`, `/api/v1/auth/mfa/confirm`, `/api/v1/auth/mfa/challenge`, and `/api/v1/auth/mfa/recovery`. Member CRUD is permission-protected and member numbers are allocated by a database counter.
 
+### YBC branding
+
+YBC branding defaults are stored in PostgreSQL by the non-destructive branding migration. Authorized administrators can manage them at `/admin/settings/branding`; the API endpoints are `GET/PATCH /api/v1/admin/branding` and `POST /api/v1/admin/branding/upload`. Uploads accept JPG, PNG and WebP files up to 5 MB and are served from Laravel's public storage. Run `php artisan storage:link` once after setup. Until the official YBC logo binary is supplied, the platform uses a clean YBC text mark and does not invent an emblem.
+
 Do not run `migrate:fresh` or `docker compose down -v` against a database containing church records.
 
 ## VS Code

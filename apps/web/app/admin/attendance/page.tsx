@@ -1,1 +1,1 @@
-import { AttendanceDashboard } from '@/components/attendance-management'; export const metadata={title:'Attendance | Church Administration'}; export default function Page(){return <AttendanceDashboard/>}
+import { AttendanceDashboard } from '@/components/attendance-management'; export const metadata={title:'Attendance | YBC Admin Dashboardistration'}; export default function Page(){return <AttendanceDashboard/>}
