@@ -152,6 +152,33 @@ Route::prefix('v1/auth')->middleware(['web', 'throttle:10,1'])->group(function (
     Route::post('/reset-password', [\App\Http\Controllers\AuthController::class, 'resetPassword']);
     Route::get('/email/verify/{id}/{hash}', [\App\Http\Controllers\VerificationController::class, 'verify'])->middleware('signed')->name('verification.verify');
 });
+Route::prefix('v1/mobile/auth')->middleware('throttle:10,1')->group(function () {
+    Route::post('/login', [\App\Http\Controllers\MobileAuthController::class, 'login']);
+    Route::post('/mfa', [\App\Http\Controllers\MobileAuthController::class, 'verifyMfa']);
+});
+Route::middleware('auth:sanctum')->prefix('v1/mobile/auth')->group(function () {
+    Route::get('/me', [\App\Http\Controllers\MobileAuthController::class, 'me']);
+    Route::post('/logout', [\App\Http\Controllers\MobileAuthController::class, 'logout']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin')->group(function () {
+    Route::get('/production/dashboard', [\App\Http\Controllers\ProductionSignageCampusController::class, 'productionDashboard']);
+    Route::get('/production/services', [\App\Http\Controllers\ProductionSignageCampusController::class, 'productionServices']);
+    Route::post('/production/services', [\App\Http\Controllers\ProductionSignageCampusController::class, 'storeProductionService']);
+    Route::get('/production/devices', [\App\Http\Controllers\ProductionSignageCampusController::class, 'devices']);
+    Route::post('/production/devices', [\App\Http\Controllers\ProductionSignageCampusController::class, 'registerDevice']);
+    Route::post('/production/devices/{device}/commands', [\App\Http\Controllers\ProductionSignageCampusController::class, 'command']);
+    Route::get('/signage/dashboard', [\App\Http\Controllers\ProductionSignageCampusController::class, 'signageDashboard']);
+    Route::get('/signage/screens', [\App\Http\Controllers\ProductionSignageCampusController::class, 'screens']);
+    Route::post('/signage/screens', [\App\Http\Controllers\ProductionSignageCampusController::class, 'registerScreen']);
+    Route::get('/signage/playlists', [\App\Http\Controllers\ProductionSignageCampusController::class, 'playlists']);
+    Route::post('/signage/playlists', [\App\Http\Controllers\ProductionSignageCampusController::class, 'storePlaylist']);
+    Route::get('/campus/dashboard', [\App\Http\Controllers\ProductionSignageCampusController::class, 'campusDashboard']);
+    Route::get('/campus/visitors', [\App\Http\Controllers\ProductionSignageCampusController::class, 'visitors']);
+    Route::post('/campus/visitors', [\App\Http\Controllers\ProductionSignageCampusController::class, 'storeVisitor']);
+    Route::post('/campus/visitors/{id}/check-in', [\App\Http\Controllers\ProductionSignageCampusController::class, 'checkInVisitor']);
+});
+Route::get('/v1/public/signage/{code}/manifest', [\App\Http\Controllers\ProductionSignageCampusController::class, 'publicManifest'])->middleware('throttle:60,1');
+Route::post('/v1/public/signage/{code}/heartbeat', [\App\Http\Controllers\ProductionSignageCampusController::class, 'heartbeat'])->middleware('throttle:120,1');
 Route::post('/v1/admin/members/import/validate', [\App\Http\Controllers\MemberManagementController::class, 'importValidate'])->middleware(['web', 'auth:sanctum', AuditActivity::class]);
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/families')->group(function () { Route::get('/statistics', [\App\Http\Controllers\FamilyManagementController::class, 'statistics']); Route::get('/duplicates', [\App\Http\Controllers\FamilyManagementController::class, 'duplicates']); Route::get('/export', [\App\Http\Controllers\FamilyManagementController::class, 'export']); Route::post('/', [\App\Http\Controllers\FamilyManagementController::class, 'store']); Route::get('/', [\App\Http\Controllers\FamilyManagementController::class, 'index']); Route::get('/{family}', [\App\Http\Controllers\FamilyManagementController::class, 'show']); Route::patch('/{family}', [\App\Http\Controllers\FamilyManagementController::class, 'update']); Route::post('/{family}/archive', [\App\Http\Controllers\FamilyManagementController::class, 'archive']); Route::post('/{family}/restore', [\App\Http\Controllers\FamilyManagementController::class, 'restore']); Route::get('/{family}/members', [\App\Http\Controllers\FamilyManagementController::class, 'members']); Route::post('/{family}/members', [\App\Http\Controllers\FamilyManagementController::class, 'addMember']); Route::post('/{family}/members/{memberId}/end', [\App\Http\Controllers\FamilyManagementController::class, 'endMember']); Route::get('/{family}/head', [\App\Http\Controllers\FamilyManagementController::class, 'head']); Route::post('/{family}/head', [\App\Http\Controllers\FamilyManagementController::class, 'setHead']); Route::get('/{family}/relationships', [\App\Http\Controllers\FamilyManagementController::class, 'relationships']); Route::post('/{family}/relationships', [\App\Http\Controllers\FamilyManagementController::class, 'addRelationship']); Route::get('/{family}/guardians', [\App\Http\Controllers\FamilyManagementController::class, 'guardians']); Route::post('/{family}/guardians', [\App\Http\Controllers\FamilyManagementController::class, 'addGuardian']); Route::get('/{family}/history', [\App\Http\Controllers\FamilyManagementController::class, 'historyTimeline']); });
 

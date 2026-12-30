@@ -21,7 +21,6 @@ jobs:
       - run: npx tsc --noEmit --pretty false
       - run: npm run build
       - run: npm test -- --run
-        continue-on-error: true
 
   php-lint:
     runs-on: ubuntu-latest
