@@ -13,6 +13,10 @@ authentication UAT still require an operator environment.
   invitations, service-account secrets, session tracking/revocation, MFA login
   tracking, security headers, and permission-scoped security administration
   routes are available under `/api/v1`.
+- Step 51 launch readiness and Step 52 analytics workspaces are available under
+  `/admin/launch`, `/admin/analytics` and `/leadership/analytics`. Launch/UAT
+  evidence is operator-recorded; analytics uses allowlisted, aggregate,
+  permission-scoped queries and reports unavailable source data as unavailable.
 - Public homepage, admin shell and member login shell return HTTP 200 while the
   local services are running.
 - Protected admin APIs reject unauthenticated requests with HTTP 401.
@@ -20,6 +24,8 @@ authentication UAT still require an operator environment.
   `php -l` and `bash -n scripts/*.sh` have passed.
 - The Step 48 identity/security migration has been applied to the local Laravel
   database.
+- The Step 51–52 launch and analytics migration has been applied to the local
+  Laravel database.
 - PHP feature tests were attempted, but the sandbox could not connect to the
   configured PostgreSQL test endpoint. No database reset or destructive
   migration was run.
