@@ -20,7 +20,7 @@ type Dashboard = {
 };
 
 const links = [
-  ['Committees', '/admin/committees', Landmark], ['Board members', '/admin/governance/members', Users],
+  ['Committees', '/admin/committees', Landmark], ['Board members', '/admin/governance/members', Users], ['Decision register', '/admin/governance/decisions', Gavel],
   ['Meetings & agendas', '/admin/governance/meetings', CalendarDays], ['Resolutions', '/admin/governance/resolutions', Gavel],
   ['Constitution & policies', '/admin/governance/documents', FileText], ['Action items', '/admin/governance/actions', ClipboardList],
   ['Elections', '/admin/governance/elections', CheckCircle2], ['Reports', '/admin/governance/reports', FileText],

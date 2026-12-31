@@ -109,8 +109,8 @@ Route::prefix('v1/public/governance')->middleware('throttle:30,1')->group(functi
     Route::get('/overview', [\App\Http\Controllers\GovernanceManagementController::class, 'publicOverview']);
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/governance')->group(function () {
-    Route::get('/dashboard', [\App\Http\Controllers\GovernanceManagementController::class, 'dashboard']);
-    Route::get('/overview', [\App\Http\Controllers\GovernanceManagementController::class, 'dashboard']);
+    Route::get('/dashboard', [\App\Http\Controllers\GovernanceOperationsController::class, 'overview']);
+    Route::get('/overview', [\App\Http\Controllers\GovernanceOperationsController::class, 'overview']);
     Route::get('/bodies', [\App\Http\Controllers\GovernanceManagementController::class, 'bodies']);
     Route::post('/bodies', [\App\Http\Controllers\GovernanceManagementController::class, 'storeBody']);
     Route::get('/members', [\App\Http\Controllers\GovernanceManagementController::class, 'members']);
@@ -121,17 +121,31 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::get('/resolutions', [\App\Http\Controllers\GovernanceManagementController::class, 'resolutions']);
     Route::get('/action-items', [\App\Http\Controllers\GovernanceManagementController::class, 'actionItems']);
     Route::get('/documents', [\App\Http\Controllers\GovernanceManagementController::class, 'documents']);
-    Route::get('/elections', [\App\Http\Controllers\GovernanceManagementController::class, 'elections']);
+    Route::get('/elections', [\App\Http\Controllers\GovernanceOperationsController::class, 'elections']);
+    Route::post('/elections', [\App\Http\Controllers\GovernanceOperationsController::class, 'storeElection']);
+    Route::post('/elections/{id}/candidates', [\App\Http\Controllers\GovernanceOperationsController::class, 'addCandidate']);
+    Route::post('/elections/{id}/approve', [\App\Http\Controllers\GovernanceOperationsController::class, 'approveElection']);
+    Route::post('/elections/{id}/open', [\App\Http\Controllers\GovernanceOperationsController::class, 'openElection']);
+    Route::post('/elections/{id}/close', [\App\Http\Controllers\GovernanceOperationsController::class, 'closeElection']);
+    Route::post('/elections/{id}/certify', [\App\Http\Controllers\GovernanceOperationsController::class, 'certifyElection']);
+    Route::get('/elections/{id}/results', [\App\Http\Controllers\GovernanceOperationsController::class, 'results']);
+    Route::get('/decisions', [\App\Http\Controllers\GovernanceOperationsController::class, 'decisions']);
+    Route::post('/decisions', [\App\Http\Controllers\GovernanceOperationsController::class, 'storeDecision']);
+    Route::patch('/decisions/{id}', [\App\Http\Controllers\GovernanceOperationsController::class, 'updateDecision']);
     Route::get('/reports', [\App\Http\Controllers\GovernanceManagementController::class, 'reports']);
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/governance')->group(function () {
     Route::get('/', [\App\Http\Controllers\GovernanceManagementController::class, 'portal']);
+    Route::get('/elections', [\App\Http\Controllers\GovernanceOperationsController::class, 'memberElections']);
+    Route::get('/elections/{id}/ballot', [\App\Http\Controllers\GovernanceOperationsController::class, 'memberBallot']);
+    Route::post('/elections/{id}/submit', [\App\Http\Controllers\GovernanceOperationsController::class, 'submitBallot']);
 });
 Route::prefix('v1/public/missions')->middleware('throttle:30,1')->group(function () {
     Route::get('/projects', [\App\Http\Controllers\MissionManagementController::class, 'publicProjects']);
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/missions')->group(function () {
-    Route::get('/dashboard', [\App\Http\Controllers\MissionManagementController::class, 'dashboard']);
+    Route::get('/dashboard', [\App\Http\Controllers\MissionOperationsController::class, 'overview']);
+    Route::get('/overview', [\App\Http\Controllers\MissionOperationsController::class, 'overview']);
     Route::get('/projects', [\App\Http\Controllers\MissionManagementController::class, 'projects']);
     Route::post('/projects', [\App\Http\Controllers\MissionManagementController::class, 'storeProject']);
     Route::get('/missionaries', [\App\Http\Controllers\MissionManagementController::class, 'missionaries']);
@@ -141,8 +155,23 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::get('/activities', [\App\Http\Controllers\MissionManagementController::class, 'activities']);
     Route::get('/charity', [\App\Http\Controllers\MissionManagementController::class, 'charity']);
     Route::get('/relief', [\App\Http\Controllers\MissionManagementController::class, 'relief']);
-    Route::get('/reports', [\App\Http\Controllers\MissionManagementController::class, 'reports']);
+    Route::get('/assistance', [\App\Http\Controllers\MissionOperationsController::class, 'assistance']);
+    Route::post('/assistance/{id}/review', [\App\Http\Controllers\MissionOperationsController::class, 'reviewAssistance']);
+    Route::get('/beneficiaries', [\App\Http\Controllers\MissionOperationsController::class, 'beneficiaries']);
+    Route::post('/beneficiaries', [\App\Http\Controllers\MissionOperationsController::class, 'storeBeneficiary']);
+    Route::get('/distributions', [\App\Http\Controllers\MissionOperationsController::class, 'distributions']);
+    Route::post('/distributions', [\App\Http\Controllers\MissionOperationsController::class, 'storeDistribution']);
+    Route::post('/distributions/{id}/complete', [\App\Http\Controllers\MissionOperationsController::class, 'completeDistribution']);
+    Route::get('/partners', [\App\Http\Controllers\MissionOperationsController::class, 'partners']);
+    Route::post('/partners', [\App\Http\Controllers\MissionOperationsController::class, 'storePartner']);
+    Route::get('/assessments', [\App\Http\Controllers\MissionOperationsController::class, 'assessments']);
+    Route::post('/assessments', [\App\Http\Controllers\MissionOperationsController::class, 'storeAssessment']);
+    Route::get('/progress-reports', [\App\Http\Controllers\MissionOperationsController::class, 'progressReports']);
+    Route::post('/progress-reports', [\App\Http\Controllers\MissionOperationsController::class, 'storeProgressReport']);
+    Route::get('/reports', [\App\Http\Controllers\MissionOperationsController::class, 'reports']);
 });
+Route::get('/v1/public/missions/impact', [\App\Http\Controllers\MissionOperationsController::class, 'publicImpact'])->middleware('throttle:30,1');
+Route::post('/v1/public/assistance/requests', [\App\Http\Controllers\MissionOperationsController::class, 'publicAssistance'])->middleware('throttle:10,1');
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/missions')->group(function () {
     Route::get('/', [\App\Http\Controllers\MissionManagementController::class, 'memberOpportunities']);
 });
@@ -563,11 +592,26 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/mem
 
 // Step 50: communication center APIs. External providers remain queue/configuration dependent.
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/communications')->group(function () {
-    Route::get('/', [\App\Http\Controllers\CommunicationCenterController::class, 'dashboard']);
-    Route::get('/dashboard', [\App\Http\Controllers\CommunicationCenterController::class, 'dashboard']);
-    Route::get('/campaigns', [\App\Http\Controllers\CommunicationCenterController::class, 'campaigns']);
-    Route::post('/campaigns', [\App\Http\Controllers\CommunicationCenterController::class, 'storeCampaign']);
-    Route::post('/campaigns/{id}/{action}', [\App\Http\Controllers\CommunicationCenterController::class, 'campaignAction']);
+    Route::get('/', [\App\Http\Controllers\CommunicationOperationsController::class, 'overview']);
+    Route::get('/dashboard', [\App\Http\Controllers\CommunicationOperationsController::class, 'overview']);
+    Route::get('/campaigns', [\App\Http\Controllers\CommunicationOperationsController::class, 'campaigns']);
+    Route::post('/campaigns', [\App\Http\Controllers\CommunicationOperationsController::class, 'storeCampaign']);
+    Route::post('/campaigns/{id}/{action}', [\App\Http\Controllers\CommunicationOperationsController::class, 'campaignAction']);
+    Route::get('/templates', [\App\Http\Controllers\CommunicationOperationsController::class, 'templates']);
+    Route::post('/templates', [\App\Http\Controllers\CommunicationOperationsController::class, 'storeTemplate']);
+    Route::get('/audiences', [\App\Http\Controllers\CommunicationOperationsController::class, 'audiences']);
+    Route::post('/audiences/preview', [\App\Http\Controllers\CommunicationOperationsController::class, 'previewAudience']);
+    Route::get('/approvals', [\App\Http\Controllers\CommunicationOperationsController::class, 'approvals']);
+    Route::get('/deliveries', [\App\Http\Controllers\CommunicationOperationsController::class, 'deliveries']);
+    Route::post('/deliveries/{id}/retry', [\App\Http\Controllers\CommunicationOperationsController::class, 'retryDelivery']);
+    Route::get('/consents', [\App\Http\Controllers\CommunicationOperationsController::class, 'consents']);
+    Route::get('/providers', [\App\Http\Controllers\CommunicationOperationsController::class, 'providers']);
+    Route::patch('/providers/{type}', [\App\Http\Controllers\CommunicationOperationsController::class, 'updateProvider']);
+    Route::get('/reports', [\App\Http\Controllers\CommunicationOperationsController::class, 'reports']);
+    Route::get('/schedules', [\App\Http\Controllers\CommunicationOperationsController::class, 'schedules']);
+    Route::get('/emergency-notices', [\App\Http\Controllers\CommunicationOperationsController::class, 'emergencyNotices']);
+    Route::post('/emergency-notices', [\App\Http\Controllers\CommunicationOperationsController::class, 'storeEmergency']);
+    Route::post('/emergency-notices/{id}/approve', [\App\Http\Controllers\CommunicationOperationsController::class, 'emergencyApprove']);
     Route::get('/newsletters', [\App\Http\Controllers\CommunicationCenterController::class, 'newsletters']);
     Route::post('/newsletters', [\App\Http\Controllers\CommunicationCenterController::class, 'storeNewsletter']);
     Route::get('/bulletins', [\App\Http\Controllers\CommunicationCenterController::class, 'bulletin']);
@@ -633,7 +677,31 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/mem
     Route::get('/communication-preferences', [\App\Http\Controllers\CommunicationCenterController::class, 'preferences']);
     Route::patch('/communication-preferences', [\App\Http\Controllers\CommunicationCenterController::class, 'updatePreferences']);
     Route::post('/communication-preferences/unsubscribe', [\App\Http\Controllers\CommunicationCenterController::class, 'unsubscribe']);
+    Route::post('/communication-preferences/unsubscribe-token', [\App\Http\Controllers\CommunicationOperationsController::class, 'issueUnsubscribeToken']);
+    Route::get('/documents', [\App\Http\Controllers\DocumentManagementController::class, 'memberDocuments']);
+    Route::post('/document-requests', [\App\Http\Controllers\DocumentManagementController::class, 'memberRequest']);
 });
+
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/secretary')->group(function () {
+    Route::get('/documents', [\App\Http\Controllers\DocumentManagementController::class, 'secretaryDocuments']);
+    Route::post('/meeting-minutes', [\App\Http\Controllers\DocumentManagementController::class, 'storeMinutes']);
+    Route::post('/official-letters', [\App\Http\Controllers\DocumentManagementController::class, 'storeLetter']);
+    Route::get('/correspondence', [\App\Http\Controllers\DocumentManagementController::class, 'letters']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/pastor')->group(function () {
+    Route::get('/documents', [\App\Http\Controllers\DocumentManagementController::class, 'pastorDocuments']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/committee')->group(function () {
+    Route::get('/documents', [\App\Http\Controllers\DocumentManagementController::class, 'committeeDocuments']);
+    Route::get('/resolutions', [\App\Http\Controllers\DocumentManagementController::class, 'resolutions']);
+    Route::post('/resolutions', [\App\Http\Controllers\DocumentManagementController::class, 'storeResolution']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/staff')->group(function () {
+    Route::get('/documents', [\App\Http\Controllers\DocumentManagementController::class, 'staffDocuments']);
+});
+
+Route::post('/v1/public/communications/webhooks/{provider}', [\App\Http\Controllers\CommunicationOperationsController::class, 'webhook'])->middleware('throttle:120,1');
+Route::post('/v1/public/communications/unsubscribe', [\App\Http\Controllers\CommunicationOperationsController::class, 'publicUnsubscribe'])->middleware('throttle:20,1');
 
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/announcements')->group(function () {
     Route::get('/statistics', [\App\Http\Controllers\AnnouncementManagementController::class, 'statistics']);
@@ -968,8 +1036,42 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/adm
     Route::post('/hr/staff', [\App\Http\Controllers\Step2530Controller::class, 'storeStaff']);
     Route::get('/crm/dashboard', [\App\Http\Controllers\Step2530Controller::class, 'crm']);
     Route::post('/crm/visitors', [\App\Http\Controllers\Step2530Controller::class, 'storeVisitor']);
-    Route::get('/documents/dashboard', [\App\Http\Controllers\Step2530Controller::class, 'documents']);
-    Route::post('/documents', [\App\Http\Controllers\Step2530Controller::class, 'storeDocument']);
+    Route::get('/documents/dashboard', [\App\Http\Controllers\DocumentManagementController::class, 'overview']);
+    Route::get('/documents', [\App\Http\Controllers\DocumentManagementController::class, 'index']);
+    Route::post('/documents', [\App\Http\Controllers\DocumentManagementController::class, 'store']);
+    Route::get('/documents/{id}', [\App\Http\Controllers\DocumentManagementController::class, 'show'])->whereNumber('id');
+    Route::patch('/documents/{id}', [\App\Http\Controllers\DocumentManagementController::class, 'update'])->whereNumber('id');
+    Route::post('/documents/{id}/versions', [\App\Http\Controllers\DocumentManagementController::class, 'uploadVersion']);
+    Route::get('/documents/{id}/versions', [\App\Http\Controllers\DocumentManagementController::class, 'versions']);
+    Route::post('/documents/{id}/submit-review', [\App\Http\Controllers\DocumentManagementController::class, 'submitReview']);
+    Route::post('/documents/{id}/approve', [\App\Http\Controllers\DocumentManagementController::class, 'approve']);
+    Route::post('/documents/{id}/request-changes', [\App\Http\Controllers\DocumentManagementController::class, 'requestChanges']);
+    Route::post('/documents/{id}/archive', [\App\Http\Controllers\DocumentManagementController::class, 'archive']);
+    Route::post('/documents/{id}/restore', [\App\Http\Controllers\DocumentManagementController::class, 'restore']);
+    Route::get('/documents/{id}/download', [\App\Http\Controllers\DocumentManagementController::class, 'download']);
+    Route::post('/documents/{id}/integrity-check', [\App\Http\Controllers\DocumentManagementController::class, 'integrity']);
+    Route::get('/documents/review-queue', [\App\Http\Controllers\DocumentManagementController::class, 'reviewQueue']);
+    Route::get('/documents/approval-queue', [\App\Http\Controllers\DocumentManagementController::class, 'reviewQueue']);
+    Route::get('/documents/categories', [\App\Http\Controllers\DocumentManagementController::class, 'categories']);
+    Route::post('/documents/categories', [\App\Http\Controllers\DocumentManagementController::class, 'storeCategory']);
+    Route::get('/documents/collections', [\App\Http\Controllers\DocumentManagementController::class, 'collections']);
+    Route::post('/documents/collections', [\App\Http\Controllers\DocumentManagementController::class, 'storeCollection']);
+    Route::get('/documents/templates', [\App\Http\Controllers\DocumentManagementController::class, 'templates']);
+    Route::post('/documents/templates', [\App\Http\Controllers\DocumentManagementController::class, 'storeTemplate']);
+    Route::get('/documents/letters', [\App\Http\Controllers\DocumentManagementController::class, 'letters']);
+    Route::post('/documents/letters', [\App\Http\Controllers\DocumentManagementController::class, 'storeLetter']);
+    Route::get('/documents/minutes', [\App\Http\Controllers\DocumentManagementController::class, 'minutes']);
+    Route::post('/documents/minutes', [\App\Http\Controllers\DocumentManagementController::class, 'storeMinutes']);
+    Route::get('/documents/resolutions', [\App\Http\Controllers\DocumentManagementController::class, 'resolutions']);
+    Route::post('/documents/resolutions', [\App\Http\Controllers\DocumentManagementController::class, 'storeResolution']);
+    Route::get('/documents/reports', [\App\Http\Controllers\DocumentManagementController::class, 'reports']);
+    Route::get('/documents/audit-logs', [\App\Http\Controllers\DocumentManagementController::class, 'auditLogs']);
+    Route::get('/documents/retention', [\App\Http\Controllers\DocumentManagementController::class, 'retention']);
+    Route::post('/documents/retention', [\App\Http\Controllers\DocumentManagementController::class, 'createRetention']);
+    Route::get('/documents/integrity', [\App\Http\Controllers\DocumentManagementController::class, 'integrityQueue']);
+    Route::post('/documents/{id}/access-requests', [\App\Http\Controllers\DocumentManagementController::class, 'requestAccess']);
+    Route::post('/documents/{id}/access-grants', [\App\Http\Controllers\DocumentManagementController::class, 'grantAccess']);
+    Route::delete('/documents/{id}/access-grants/{grant}', [\App\Http\Controllers\DocumentManagementController::class, 'revokeAccess']);
     Route::get('/worship/dashboard', [\App\Http\Controllers\Step2530Controller::class, 'worship']);
     Route::post('/worship/services', [\App\Http\Controllers\Step2530Controller::class, 'storeWorship']);
     Route::get('/analytics/overview', [\App\Http\Controllers\Step2530Controller::class, 'analytics']);
@@ -1220,4 +1322,65 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/mem
     Route::get('/requests', [\App\Http\Controllers\PastoralCareController::class, 'memberRequests']);
     Route::post('/requests', [\App\Http\Controllers\PastoralCareController::class, 'memberStoreRequest']);
     Route::post('/appointments', [\App\Http\Controllers\PastoralCareController::class, 'memberAppointment']);
+});
+
+// Steps 57–58 operations: restricted pastoral care and complete worship planning.
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/pastoral-operations')->group(function () {
+    Route::get('/overview', [\App\Http\Controllers\PastoralOperationsController::class, 'overview']);
+    Route::get('/requests', [\App\Http\Controllers\PastoralOperationsController::class, 'requests']);
+    Route::post('/requests', [\App\Http\Controllers\PastoralOperationsController::class, 'storeRequest']);
+    Route::patch('/requests/{careRequest}', [\App\Http\Controllers\PastoralOperationsController::class, 'updateRequest']);
+    Route::get('/cases', [\App\Http\Controllers\PastoralOperationsController::class, 'cases']);
+    Route::get('/cases/{case}/history', [\App\Http\Controllers\PastoralOperationsController::class, 'caseHistory']);
+    Route::get('/appointments', [\App\Http\Controllers\PastoralOperationsController::class, 'appointments']);
+    Route::post('/appointments', [\App\Http\Controllers\PastoralOperationsController::class, 'storeAppointment']);
+    Route::get('/visits', [\App\Http\Controllers\PastoralOperationsController::class, 'visits']);
+    Route::post('/visits', [\App\Http\Controllers\PastoralOperationsController::class, 'storeVisit']);
+    Route::post('/visits/{visit}/complete', [\App\Http\Controllers\PastoralOperationsController::class, 'completeVisit']);
+    Route::get('/followups', [\App\Http\Controllers\PastoralOperationsController::class, 'followups']);
+    Route::post('/followups', [\App\Http\Controllers\PastoralOperationsController::class, 'storeFollowup']);
+    Route::get('/teams', [\App\Http\Controllers\PastoralOperationsController::class, 'teams']);
+    Route::post('/teams', [\App\Http\Controllers\PastoralOperationsController::class, 'storeTeam']);
+    Route::get('/safeguarding', [\App\Http\Controllers\PastoralOperationsController::class, 'safeguarding']);
+    Route::post('/safeguarding', [\App\Http\Controllers\PastoralOperationsController::class, 'storeSafeguarding']);
+});
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/admin/worship-operations')->group(function () {
+    Route::get('/overview', [\App\Http\Controllers\WorshipOperationsController::class, 'overview']);
+    Route::get('/services', [\App\Http\Controllers\WorshipOperationsController::class, 'services']);
+    Route::post('/services', [\App\Http\Controllers\WorshipOperationsController::class, 'storeService']);
+    Route::patch('/services/{service}', [\App\Http\Controllers\WorshipOperationsController::class, 'updateService']);
+    Route::get('/calendar', [\App\Http\Controllers\WorshipOperationsController::class, 'calendar']);
+    Route::post('/approvals/{resourceType}/{resource}', [\App\Http\Controllers\WorshipOperationsController::class, 'submitApproval']);
+    Route::post('/approvals/{approval}/review', [\App\Http\Controllers\WorshipOperationsController::class, 'reviewApproval']);
+    Route::get('/sermons', [\App\Http\Controllers\WorshipOperationsController::class, 'sermons']);
+    Route::post('/sermons', [\App\Http\Controllers\WorshipOperationsController::class, 'storeSermon']);
+    Route::post('/sermons/{sermon}/revisions', [\App\Http\Controllers\WorshipOperationsController::class, 'saveSermonRevision']);
+    Route::get('/songs', [\App\Http\Controllers\WorshipOperationsController::class, 'songs']);
+    Route::post('/songs', [\App\Http\Controllers\WorshipOperationsController::class, 'storeSong']);
+    Route::get('/setlists', [\App\Http\Controllers\WorshipOperationsController::class, 'setlists']);
+    Route::post('/setlists', [\App\Http\Controllers\WorshipOperationsController::class, 'storeSetlist']);
+    Route::post('/setlists/{setlist}/items', [\App\Http\Controllers\WorshipOperationsController::class, 'addSetlistItem']);
+    Route::get('/teams', [\App\Http\Controllers\WorshipOperationsController::class, 'teams']);
+    Route::post('/teams', [\App\Http\Controllers\WorshipOperationsController::class, 'storeTeam']);
+    Route::get('/availability', [\App\Http\Controllers\WorshipOperationsController::class, 'availability']);
+    Route::post('/availability', [\App\Http\Controllers\WorshipOperationsController::class, 'storeAvailability']);
+    Route::get('/assignments', [\App\Http\Controllers\WorshipOperationsController::class, 'assignments']);
+    Route::post('/services/{service}/assignments', [\App\Http\Controllers\WorshipOperationsController::class, 'assign']);
+    Route::post('/assignments/{assignment}/respond', [\App\Http\Controllers\WorshipOperationsController::class, 'confirmAssignment']);
+    Route::get('/rehearsals', [\App\Http\Controllers\WorshipOperationsController::class, 'rehearsals']);
+    Route::post('/rehearsals', [\App\Http\Controllers\WorshipOperationsController::class, 'storeRehearsal']);
+    Route::post('/rehearsals/{rehearsal}/attendance', [\App\Http\Controllers\WorshipOperationsController::class, 'attendance']);
+    Route::get('/services/{service}/run-sheet', [\App\Http\Controllers\WorshipOperationsController::class, 'runSheet']);
+    Route::post('/services/{service}/run-sheet', [\App\Http\Controllers\WorshipOperationsController::class, 'storeRunSheetItem']);
+    Route::patch('/run-sheet/{item}', [\App\Http\Controllers\WorshipOperationsController::class, 'updateRunSheetItem']);
+    Route::get('/media', [\App\Http\Controllers\WorshipOperationsController::class, 'media']);
+    Route::post('/media', [\App\Http\Controllers\WorshipOperationsController::class, 'storeMedia']);
+    Route::get('/reports', [\App\Http\Controllers\WorshipOperationsController::class, 'reports']);
+});
+Route::get('/v1/public/worship/services', [\App\Http\Controllers\WorshipOperationsController::class, 'publicServices'])->middleware('throttle:30,1');
+Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/worship')->group(function () {
+    Route::get('/assignments', [\App\Http\Controllers\WorshipOperationsController::class, 'assignments']);
+    Route::post('/assignments/{assignment}/respond', [\App\Http\Controllers\WorshipOperationsController::class, 'confirmAssignment']);
+    Route::get('/availability', [\App\Http\Controllers\WorshipOperationsController::class, 'availability']);
+    Route::post('/availability', [\App\Http\Controllers\WorshipOperationsController::class, 'storeAvailability']);
 });

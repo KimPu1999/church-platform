@@ -1,3 +1,2 @@
-import { PrayerRequestsTable } from '@/components/step-18-21-workspaces';
-
-export default function Page() { return <PrayerRequestsTable />; }
+import { PastoralOperations } from '@/components/pastoral-operations';
+export default function Page(){return <PastoralOperations section="requests"/>;}

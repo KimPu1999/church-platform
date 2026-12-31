@@ -1,3 +1,2 @@
-import { PastoralCareDashboardPage } from '@/components/step-11-14-dashboards';
-
-export default function Page() { return <PastoralCareDashboardPage />; }
+import { PastoralOperations } from '@/components/pastoral-operations';
+export default function Page(){return <PastoralOperations section="appointments"/>;}

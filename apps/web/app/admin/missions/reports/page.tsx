@@ -1,2 +1,2 @@
-import { MissionPlaceholder } from '@/components/mission-management';
-export default function Page() { return <MissionPlaceholder title="Mission reports and analytics" />; }
+import { MissionOperations } from '@/components/mission-operations';
+export default function Page(){return <MissionOperations section="reports"/>}

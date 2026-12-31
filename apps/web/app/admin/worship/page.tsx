@@ -1,3 +1,3 @@
-import { WorshipServicesDashboard } from '@/components/step-11-14-dashboards';
+import { WorshipOperations } from '@/components/worship-operations';
 export const metadata = { title: 'Worship Planning | YBC Admin Dashboard' };
-export default function Page() { return <WorshipServicesDashboard />; }
+export default function Page() { return <WorshipOperations section="overview" />; }
