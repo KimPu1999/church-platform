@@ -1,1 +1,3 @@
-import { FacilitiesAssetsDashboardPage } from '@/components/step-15-17-dashboards'; export default function Page(){return <FacilitiesAssetsDashboardPage/>;}
+import { FacilityManagementOperations } from '@/components/facility-management-operations';
+export const metadata = { title: 'Facilities | YBC Admin Dashboard' };
+export default function Page(){return <FacilityManagementOperations section="overview"/>;}

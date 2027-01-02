@@ -1,1 +1,1 @@
-import { MediaPlaceholder } from '@/components/media-management'; export default function Page(){return <MediaPlaceholder title="Media team"/>;}
+import { MediaOperationsWorkspace } from '@/components/media-operations'; export default function Page(){return <MediaOperationsWorkspace section="team"/>;}

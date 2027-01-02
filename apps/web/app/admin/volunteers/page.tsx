@@ -1,3 +1,3 @@
-import { VolunteerDashboardPage } from '@/components/step-15-17-dashboards';
-
-export default function Page() { return <VolunteerDashboardPage />; }
+import { VisitorVolunteerOperations } from '@/components/visitor-volunteer-operations';
+export const metadata = { title: 'Volunteer Management | YBC Admin' };
+export default function Page() { return <VisitorVolunteerOperations mode="volunteers" />; }
