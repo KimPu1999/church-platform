@@ -1,9 +1,6 @@
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api').replace(/\/$/, '');
 
 function apiBaseUrl(): string {
-  if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-    return `${window.location.protocol}//${window.location.hostname}:8001/api`;
-  }
   return API_URL;
 }
 

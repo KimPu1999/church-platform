@@ -7,7 +7,7 @@ import { SiteThemeProvider } from '@/components/theme-provider';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <AuthGuard roles={['super_admin', 'church_admin', 'pastor', 'church_secretary', 'media_admin', 'finance_officer']}>
+    <AuthGuard workspace="admin" roles={['super_admin', 'church_admin', 'pastor', 'church_secretary', 'media_admin', 'finance_officer']}>
       <SiteThemeProvider site="admin"><AdminShell>{children}</AdminShell></SiteThemeProvider>
     </AuthGuard>
   );

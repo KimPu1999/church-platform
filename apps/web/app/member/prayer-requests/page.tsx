@@ -1,2 +1,2 @@
-import { MemberPrayerRequestsDataTable } from '@/components/reusable-data-tables';
-export default function Page() { return <MemberPrayerRequestsDataTable />; }
+import { MemberPrayerRequestsManagement } from '@/components/member-prayer-requests-management';
+export default function Page() { return <MemberPrayerRequestsManagement />; }

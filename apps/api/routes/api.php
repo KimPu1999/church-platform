@@ -409,6 +409,8 @@ Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/mem
     Route::get('/prayer-requests', [\App\Http\Controllers\PrayerRequestManagementController::class, 'memberIndex']);
     Route::post('/prayer-requests', [\App\Http\Controllers\PrayerRequestManagementController::class, 'memberStore']);
     Route::get('/prayer-requests/{prayerRequest}', [\App\Http\Controllers\PrayerRequestManagementController::class, 'memberShow']);
+    Route::patch('/prayer-requests/{prayerRequest}', [\App\Http\Controllers\PrayerRequestManagementController::class, 'memberUpdate']);
+    Route::post('/prayer-requests/{prayerRequest}/withdraw', [\App\Http\Controllers\PrayerRequestManagementController::class, 'memberWithdraw']);
 });
 Route::middleware(['web', 'auth:sanctum', AuditActivity::class])->prefix('v1/member/prayer')->group(function () {
     Route::get('/categories', [\App\Http\Controllers\PrayerMinistryController::class, 'categories']);
