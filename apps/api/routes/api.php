@@ -263,6 +263,10 @@ Route::prefix('v1/auth')->middleware(['web', 'throttle:10,1'])->group(function (
     Route::post('/reset-password', [\App\Http\Controllers\AuthController::class, 'resetPassword']);
     Route::get('/email/verify/{id}/{hash}', [\App\Http\Controllers\VerificationController::class, 'verify'])->middleware('signed')->name('verification.verify');
 });
+Route::middleware(['web', 'auth:sanctum'])->prefix('v1/auth')->group(function () {
+    Route::get('/me', [\App\Http\Controllers\AuthController::class, 'me']);
+    Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout']);
+});
 Route::post('/v1/auth/invitations/accept', [\App\Http\Controllers\SecurityAdministrationController::class, 'acceptInvitation'])->middleware(['web', 'throttle:10,1']);
 Route::middleware(['web', 'auth:sanctum'])->get('/v1/auth/workspaces', [\App\Http\Controllers\AuthController::class, 'workspaces']);
 Route::prefix('v1/mobile/auth')->middleware('throttle:10,1')->group(function () {
