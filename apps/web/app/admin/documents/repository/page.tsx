@@ -1,2 +1,2 @@
-import { DocumentManagement } from '@/components/document-management';
-export default function Page() { return <DocumentManagement section="repository" />; }
+import { AdminDocumentsDataTable } from '@/components/reusable-data-tables';
+export default function Page() { return <AdminDocumentsDataTable />; }

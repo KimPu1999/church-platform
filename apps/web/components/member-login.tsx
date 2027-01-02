@@ -5,7 +5,7 @@ import { Eye, EyeOff, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { BrandMark, assetUrl, useBranding } from '@/components/branding';
-import { useAuth } from '@/components/auth';
+import { hasAuthRole, useAuth, type AuthUser } from '@/components/auth';
 
 const adminRoles = ['super_admin', 'church_admin', 'pastor', 'church_secretary', 'media_admin', 'finance_officer'];
 
@@ -33,9 +33,8 @@ export function MemberLogin() {
     event.preventDefault(); setBusy(true); setError('');
     try {
       await apiFetch('/v1/auth/mfa/challenge', { method: 'POST', body: JSON.stringify({ challenge, code: new FormData(event.currentTarget).get('code') }) });
-      const result = await apiFetch<{ user: { auth_role?: string } }>('/v1/auth/me'); await refresh();
-      const role = result.user.auth_role ?? '';
-      window.location.assign(adminRoles.includes(role) ? '/admin/dashboard' : role === 'fellowship_leader' ? '/fellowship/dashboard' : '/member/dashboard');
+      const result = await apiFetch<{ user: AuthUser }>('/v1/auth/me'); await refresh();
+      window.location.assign(hasAuthRole(result.user, adminRoles) ? '/admin/dashboard' : hasAuthRole(result.user, ['fellowship_leader']) ? '/fellowship/dashboard' : '/member/dashboard');
     } catch (reason: unknown) { setError(reason instanceof Error ? reason.message : 'Invalid authenticator code.'); }
     finally { setBusy(false); }
   }

@@ -9,6 +9,7 @@ import { AuthGuard, useAuth } from '@/components/auth';
 import { Button, Card } from '@/components/ui';
 import { BrandMark } from '@/components/branding';
 import { MemberPortalLayout } from '@/components/member-portal-layout';
+import { MemberPageHeader } from '@/components/member-portal-ui';
 
 const links = [
   ['Dashboard', '/member/dashboard', LayoutDashboard], ['Profile', '/member/profile', UserRound], ['Family', '/member/family', HeartHandshake],
@@ -40,7 +41,7 @@ export function MemberLayout({ children }: { children: React.ReactNode }) {
   return <AuthGuard roles={['church_member', 'fellowship_leader']}><MemberPortalLayout>{children}</MemberPortalLayout></AuthGuard>;
 }
 
-function PageTitle({ title, description }: { title: string; description?: string }) { return <div className="mb-6"><p className="text-xs font-bold uppercase tracking-[.2em] text-ybc-gold">Member portal</p><h1 className="mt-2 font-serif text-3xl font-bold text-ybc-burgundy dark:text-white">{title}</h1>{description && <p className="mt-2 text-sm text-slate-500">{description}</p>}</div>; }
+function PageTitle({ title, description }: { title: string; description?: string }) { return <MemberPageHeader title={title} description={description} breadcrumbs={[{ label: 'Member Portal', href: '/member/dashboard' }, { label: title }]} />; }
 function ErrorBox({ error }: { error: string }) { return <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>; }
 function usePortal<T>(path: string) { const [data, setData] = useState<T | null>(null); const [error, setError] = useState(''); const [loading, setLoading] = useState(true); const reload = () => { setLoading(true); setError(''); void apiFetch<{ data: T }>(path).then((x) => setData(x.data)).catch((e) => setError(e instanceof Error ? e.message : 'Unable to load this page.')).finally(() => setLoading(false)); }; useEffect(reload, [path]); return { data, error, loading, reload, setData }; }
 const rows = (value: any): any[] => Array.isArray(value) ? value : value?.data ?? [];

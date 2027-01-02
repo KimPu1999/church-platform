@@ -1,1 +1,1 @@
-import { MinistryDirectoryPage } from '@/components/step-18-21-workspaces'; export const metadata={title:'Ministries | YBC Admin Dashboard'}; export default function Page(){return <MinistryDirectoryPage/>;}
+import { AdminMinistriesDataTable } from '@/components/reusable-data-tables'; export const metadata={title:'Ministries | YBC Admin Dashboard'}; export default function Page(){return <AdminMinistriesDataTable/>;}

@@ -5,6 +5,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { CalendarDays, Check, Clock3, ExternalLink, HeartHandshake, LockKeyhole, MapPin, RefreshCw, ShieldAlert, Users } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { Button, Card } from '@/components/ui';
+import { MemberPageHeader } from '@/components/member-portal-ui';
 
 type ApiState<T> = { data: T | null; error: string; loading: boolean; reload: () => void };
 
@@ -17,7 +18,7 @@ function useMemberData<T>(path: string): ApiState<T> {
   return { data, error, loading, reload };
 }
 
-function Title({ title, description }: { title: string; description?: string }) { return <div className="mb-6"><p className="text-xs font-bold uppercase tracking-[.2em] text-ybc-red">YBC Member Portal</p><h1 className="mt-2 text-3xl font-extrabold text-ybc-black dark:text-white">{title}</h1>{description && <p className="mt-2 text-sm text-ybc-muted dark:text-slate-300">{description}</p>}<div className="mt-4 h-2 w-[70px] rounded-full bg-ybc-yellow" /></div>; }
+function Title({ title, description }: { title: string; description?: string }) { return <MemberPageHeader title={title} description={description} breadcrumbs={[{ label: 'Member Portal', href: '/member/dashboard' }, { label: title }]} />; }
 function State({ loading, error, reload }: { loading: boolean; error: string; reload: () => void }) { if (loading) return <Card><p className="animate-pulse text-sm text-ybc-muted">Loading secure member data…</p></Card>; if (error) { const unlinked = error.toLowerCase().includes('not linked'); return <Card className="border-red-200 bg-red-50 text-red-700"><div className="flex gap-3"><ShieldAlert className="h-5 w-5 shrink-0" /><div><p className="text-sm font-bold">{unlinked ? 'Your account is not linked to a church member profile.' : error}</p>{unlinked && <p className="mt-2 text-sm leading-6">Please contact the church office to connect your account with your member record.</p>}<Button onClick={reload} className="mt-3 bg-ybc-red text-white"><RefreshCw className="mr-2 inline h-4 w-4" />Try again</Button></div></div></Card>; } return null; }
 function Empty({ text }: { text: string }) { return <div className="rounded-xl border border-dashed border-[#D5D7DA] p-10 text-center text-sm text-ybc-muted">{text}</div>; }
 

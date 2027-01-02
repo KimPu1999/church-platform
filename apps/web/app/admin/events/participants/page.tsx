@@ -1,3 +1,3 @@
-import { EventList } from '@/components/event-management';
+import { AdminEventsDataTable } from '@/components/reusable-data-tables';
 
-export default function Page() { return <EventList />; }
+export default function Page() { return <AdminEventsDataTable />; }

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { apiFetch } from '@/lib/api';
-import { AuthCard, Field, useAuth } from '@/components/auth';
+import { AuthCard, Field, hasAuthRole, useAuth, type AuthUser } from '@/components/auth';
 import { PublicShell } from '@/components/site';
 
 const adminRoles = ['super_admin', 'church_admin', 'pastor', 'church_secretary', 'media_admin', 'finance_officer'];
@@ -51,10 +51,9 @@ export default function LoginPage() {
         method: 'POST',
         body: JSON.stringify({ challenge: challengeToken, code: new FormData(event.currentTarget).get('code') }),
       });
-      const result = await apiFetch<{ user: { auth_role?: string } }>('/v1/auth/me');
+      const result = await apiFetch<{ user: AuthUser }>('/v1/auth/me');
       await refresh();
-      const role = result.user.auth_role ?? '';
-      window.location.assign(adminRoles.includes(role) ? '/admin/dashboard' : role === 'fellowship_leader' ? '/fellowship/dashboard' : '/member/dashboard');
+      window.location.assign(hasAuthRole(result.user, adminRoles) ? '/admin/dashboard' : hasAuthRole(result.user, ['fellowship_leader']) ? '/fellowship/dashboard' : '/member/dashboard');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Invalid authenticator code.');
     } finally {

@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useTheme } from 'next-themes';
 import {
   Activity, ArrowDownRight, ArrowUpRight, Banknote, Bell, BarChart3, BookOpen,
   Building2, CalendarDays, ChevronDown, ChevronRight, ClipboardList, FileText,
@@ -15,6 +14,7 @@ import {
 import { useAuth } from '@/components/auth';
 import { BrandMark } from '@/components/branding';
 import { apiFetch } from '@/lib/api';
+import { useSiteTheme, type ThemeMode } from '@/components/theme-provider';
 
 type NavItem = { label: string; href: string; icon: LucideIcon };
 type NavSection = { label?: string; items: NavItem[] };
@@ -58,13 +58,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, resolvedTheme, setTheme } = useTheme();
+  const { mode, resolvedMode, setMode } = useSiteTheme();
+  const setTheme = (_next: ThemeMode) => setMode(mode === 'light' ? 'system' : mode === 'system' ? 'dark' : 'light');
 
   const activeHref = navSections.flatMap((section) => section.items).map((item) => item.href)
     .filter((href) => pathname === href || (href !== '/admin/dashboard' && pathname.startsWith(`${href}/`)))
     .sort((a, b) => b.length - a.length)[0];
   const pageTitle = useMemo(() => navSections.flatMap((section) => section.items).find((item) => item.href === activeHref)?.label ?? 'Administration', [activeHref]);
-  const dark = mounted && (resolvedTheme === 'dark' || theme === 'dark');
+  const dark = mounted && resolvedMode === 'dark';
 
   useEffect(() => { setMounted(true); setCollapsed(window.localStorage.getItem('ybc-admin-sidebar-collapsed') === 'true'); }, []);
   useEffect(() => { if (mounted) window.localStorage.setItem('ybc-admin-sidebar-collapsed', String(collapsed)); }, [collapsed, mounted]);
@@ -88,7 +89,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F7FB] text-[#172033] dark:bg-[#0B1220] dark:text-slate-100">
+    <div className="min-h-screen bg-[var(--site-bg)] text-[var(--site-text)]">
       <button className={`fixed inset-0 z-30 bg-black/50 lg:hidden ${mobileOpen ? 'block' : 'hidden'}`} aria-label="Close navigation" onClick={() => setMobileOpen(false)} />
       <aside className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-[#2B3A50] bg-[#101827] text-white transition-all duration-200 ${collapsed ? 'w-[76px]' : 'w-[264px]'} ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
         <div className="flex h-[92px] shrink-0 items-center border-b border-white/10 px-3">
